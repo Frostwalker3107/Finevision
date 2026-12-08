@@ -33,7 +33,7 @@ export const ROUTE_CONFIG = {
     path: "/patients/:srNo/:section",
     title: "Patient Details",
     icon: People,
-    component: lazy(() => import("../pages/Sample/SamplePage")),
+    component: lazy(() => import("../pages/singlePatient/SinglePatient")),
     showInNavigation: false,
     showInHeader: true,
   },
