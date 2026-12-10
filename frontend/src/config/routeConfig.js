@@ -53,7 +53,7 @@ export const ROUTE_CONFIG = {
     path: "/orders",
     title: "Orders",
     icon: LuGlasses,
-    component: lazy(() => import("../pages/Sample/SamplePage")),
+    component: lazy(() => import("../pages/order/Orders")),
     showInNavigation: true,
     showInHeader: true,
   },

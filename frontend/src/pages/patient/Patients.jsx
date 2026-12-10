@@ -107,9 +107,9 @@ export default function Patients() {
   };
 
   if (loading && (!patients || patients.length === 0))
-    return <Box sx={{ p: 5 }}>Loading patients...</Box>;
+    return <Box sx={{ p: { xs: 2, sm: 3, md: 4 }, color: "text.secondary" }}>Loading patients...</Box>;
   if (error)
-    return <Box sx={{ p: 5 }}>Unable to load patients. Please try again.</Box>;
+    return <Box sx={{ p: { xs: 2, sm: 3, md: 4 }, color: "error.main" }}>Unable to load patients. Please try again.</Box>;
 
   return (
     <LocalizationProvider dateAdapter={AdapterDateFns}>
@@ -117,8 +117,10 @@ export default function Patients() {
         sx={{
           display: "flex",
           flexDirection: "column",
-          gap: "25px",
-          p: "40px",
+          gap: { xs: 2, md: 3 },
+          p: { xs: 2, sm: 3, md: 4 },
+          width: "100%",
+          minWidth: 0,
         }}
       >
         <PatientFilters
@@ -131,7 +133,7 @@ export default function Patients() {
           hasAppliedFilters={hasAppliedFilters}
           onAddPatient={() => setDialogOpen(true)}
         />
-        <Typography>
+        <Typography variant="body2" color="text.secondary">
           Showing {filteredPatients.length} of {patients?.length ?? 0} patients
         </Typography>
         <PatientsTable patients={filteredPatients} />

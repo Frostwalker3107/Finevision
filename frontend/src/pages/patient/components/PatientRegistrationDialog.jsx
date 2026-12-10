@@ -19,10 +19,10 @@ import {
   IconButton,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
+import { useTheme } from "@mui/material/styles";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { format, isValid, parse, parseISO } from "date-fns";
 import {
-  COLORS,
   INITIAL_REGISTRATION,
   REQUIRED_FIELDS,
   REFERRAL_OPTIONS,
@@ -68,18 +68,19 @@ const getInitialValues = (patient) => {
   return merged;
 };
 
-const inputSx = {
-  "& .MuiInputBase-root": { fontSize: 13, color: COLORS.text },
+const getInputSx = (theme) => ({
+  "& .MuiInputBase-root": { fontSize: 13, color: theme.palette.text.primary },
   "& .MuiInputBase-input": { padding: "3px 2px 4px" },
-  "& .MuiInput-underline:before": { borderBottomColor: "#AABBC2" },
+  "& .MuiInput-underline:before": { borderBottomColor: theme.palette.divider },
   "& .MuiInput-underline:hover:not(.Mui-disabled):before": {
-    borderBottomColor: COLORS.blue,
+    borderBottomColor: theme.palette.primary.main,
   },
-  "& .MuiInput-underline:after": { borderBottomColor: COLORS.blue },
+  "& .MuiInput-underline:after": { borderBottomColor: theme.palette.primary.main },
   "& .MuiFormHelperText-root": { marginLeft: 0, fontSize: 10 },
-};
+});
 
 function FormCell({ field, value, error, onChange }) {
+  const theme = useTheme();
   const required = REQUIRED_FIELDS.includes(field.name);
   const common = {
     fullWidth: true,
@@ -88,20 +89,20 @@ function FormCell({ field, value, error, onChange }) {
     value: value ?? "",
     error: Boolean(error),
     helperText: error || "",
-    sx: inputSx,
+    sx: getInputSx(theme),
   };
 
   return (
     <Box
       sx={{
-        gridColumn: `span ${field.span || 3}`,
+        gridColumn: { xs: "span 1", sm: `span ${field.span || 3}` },
         minWidth: 0,
         minHeight: field.name === "residentialAddress" ? 58 : 48,
-        border: `1px solid ${COLORS.border}`,
+        border: `1px solid ${theme.palette.divider}`,
         px: 1,
         pt: 0.45,
         pb: 0.3,
-        backgroundColor: COLORS.white,
+        backgroundColor: theme.palette.background.paper,
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
@@ -112,7 +113,7 @@ function FormCell({ field, value, error, onChange }) {
           fontSize: 11,
           lineHeight: 1.25,
           fontWeight: 700,
-          color: "#455A64",
+          color: theme.palette.text.secondary,
           minHeight: 14,
         }}
       >
@@ -135,7 +136,7 @@ function FormCell({ field, value, error, onChange }) {
               variant: "standard",
               error: Boolean(error),
               helperText: error || "",
-              sx: inputSx,
+              sx: getInputSx(theme),
             },
           }}
         />
@@ -187,6 +188,7 @@ function FormCell({ field, value, error, onChange }) {
 }
 
 function FormSection({ section, values, errors, onChange, onReferralChange }) {
+  const theme = useTheme();
   return (
     <Box sx={{ mb: 1.8 }}>
       <Box
@@ -194,22 +196,22 @@ function FormSection({ section, values, errors, onChange, onReferralChange }) {
           display: "flex",
           alignItems: "center",
           gap: 0.6,
-          backgroundColor: COLORS.lightBlue,
-          borderLeft: `4px solid ${COLORS.blue}`,
+          backgroundColor: theme.palette.action.selected,
+          borderLeft: `4px solid ${theme.palette.primary.main}`,
           px: 0.8,
           py: 0.35,
           mb: 0.55,
           minHeight: 22,
         }}
       >
-        <Typography sx={{ color: COLORS.navy, fontSize: 13, fontWeight: 800 }}>
+        <Typography sx={{ color: theme.palette.primary.main, fontSize: 13, fontWeight: 800 }}>
           {section.number}.
         </Typography>
-        <Typography sx={{ color: COLORS.navy, fontSize: 13, fontWeight: 800 }}>
+        <Typography sx={{ color: theme.palette.primary.main, fontSize: 13, fontWeight: 800 }}>
           {section.title}
         </Typography>
         {section.subtitle && (
-          <Typography sx={{ color: COLORS.muted, fontSize: 10.5 }}>
+          <Typography sx={{ color: theme.palette.text.secondary, fontSize: 10.5 }}>
             {section.subtitle}
           </Typography>
         )}
@@ -221,7 +223,7 @@ function FormSection({ section, values, errors, onChange, onReferralChange }) {
             key={`${section.number}-${index}`}
             sx={{
               display: "grid",
-              gridTemplateColumns: "repeat(12,minmax(0,1fr))",
+              gridTemplateColumns: { xs: "1fr", sm: "repeat(12,minmax(0,1fr))" },
               gap: 0,
             }}
           >
@@ -255,16 +257,16 @@ function FormSection({ section, values, errors, onChange, onReferralChange }) {
                   xs: "repeat(2,minmax(0,1fr))",
                   sm: "repeat(4,minmax(0,1fr))",
                 },
-                borderTop: `1px solid ${COLORS.border}`,
-                borderLeft: `1px solid ${COLORS.border}`,
+                borderTop: `1px solid ${theme.palette.divider}`,
+                borderLeft: `1px solid ${theme.palette.divider}`,
               }}
             >
               {REFERRAL_OPTIONS.map((option) => (
                 <Box
                   key={option}
                   sx={{
-                    borderRight: `1px solid ${COLORS.border}`,
-                    borderBottom: `1px solid ${COLORS.border}`,
+                    borderRight: `1px solid ${theme.palette.divider}`,
+                    borderBottom: `1px solid ${theme.palette.divider}`,
                     px: 0.7,
                     minHeight: 31,
                     display: "flex",
@@ -326,16 +328,16 @@ function FormSection({ section, values, errors, onChange, onReferralChange }) {
             sx={{
               display: "grid",
               gridTemplateColumns: "repeat(5,minmax(0,1fr))",
-              borderTop: `1px solid ${COLORS.border}`,
-              borderLeft: `1px solid ${COLORS.border}`,
+              borderTop: `1px solid ${theme.palette.divider}`,
+              borderLeft: `1px solid ${theme.palette.divider}`,
             }}
           >
             {PAYMENT_OPTIONS.map((option) => (
               <Box
                 key={option}
                 sx={{
-                  borderRight: `1px solid ${COLORS.border}`,
-                  borderBottom: `1px solid ${COLORS.border}`,
+                  borderRight: `1px solid ${theme.palette.divider}`,
+                  borderBottom: `1px solid ${theme.palette.divider}`,
                   minHeight: 35,
                   px: 0.45,
                   display: "flex",
@@ -370,6 +372,7 @@ export default function PatientRegistrationDialog({
   onClose,
   onSave,
 }) {
+  const theme = useTheme();
   const [values, setValues] = useState(getInitialValues(patient));
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
@@ -479,7 +482,7 @@ export default function PatientRegistrationDialog({
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          color: COLORS.navy,
+          color: theme.palette.primary.main,
           fontWeight: 800,
         }}
       >
@@ -504,7 +507,7 @@ export default function PatientRegistrationDialog({
         <Box
           sx={{
             display: "grid",
-            gridTemplateColumns: "repeat(12,minmax(0,1fr))",
+            gridTemplateColumns: { xs: "1fr", sm: "repeat(12,minmax(0,1fr))" },
             gap: 0,
           }}
         >
@@ -551,7 +554,7 @@ export default function PatientRegistrationDialog({
           onClick={submit}
           variant="contained"
           disabled={saving}
-          sx={{ bgcolor: COLORS.navy, "&:hover": { bgcolor: COLORS.navy } }}
+          sx={{ bgcolor: "primary.main", "&:hover": { bgcolor: "primary.dark" } }}
         >
           {saving
             ? "Saving..."

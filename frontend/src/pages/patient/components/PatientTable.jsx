@@ -71,7 +71,11 @@ const PatientsTable = ({ patients = [] }) => {
         }),
     });
 
-    return <MaterialReactTable table={table} />;
+    return (
+        <div style={{ width: "100%", minWidth: 0, overflowX: "auto" }}>
+            <MaterialReactTable table={table} />
+        </div>
+    );
 };
 
 export default PatientsTable;

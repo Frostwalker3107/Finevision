@@ -1,10 +1,10 @@
 import React from "react";
+import { useTheme } from "@mui/material/styles";
 import { Autocomplete, Box, Button, TextField } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import ClearIcon from "@mui/icons-material/Clear";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { startOfDay } from "date-fns";
-import { COLORS } from "../constants/PatientConstants";
 
 const PatientFilters = ({
   filters,
@@ -16,6 +16,7 @@ const PatientFilters = ({
   hasAppliedFilters,
   onAddPatient,
 }) => {
+  const theme = useTheme();
   const invalidDateRange =
     filters.fromDate &&
     filters.toDate &&
@@ -28,7 +29,7 @@ const PatientFilters = ({
         alignItems: "center",
         gap: 1.5,
         width: "100%",
-        flexWrap: "nowrap",
+        flexWrap: "wrap",
       }}
     >
       <Autocomplete
@@ -49,7 +50,7 @@ const PatientFilters = ({
             },
           },
         }}
-        sx={{ flex: 1.2, minWidth: 0 }}
+        sx={{ flex: "1 1 210px", minWidth: { xs: "100%", sm: 190 } }}
         renderInput={(params) => (
           <TextField {...params} label="Patient Name" size="small" />
         )}
@@ -62,7 +63,7 @@ const PatientFilters = ({
         inputValue={filters.gender}
         onChange={(_, value) => onFilterChange("gender", value)}
         onInputChange={(_, value) => onFilterChange("gender", value)}
-        sx={{ flex: 0.8, minWidth: 0 }}
+        sx={{ flex: "1 1 135px", minWidth: { xs: "calc(50% - 8px)", sm: 135 } }}
         renderInput={(params) => (
           <TextField {...params} label="Gender" size="small" />
         )}
@@ -75,7 +76,7 @@ const PatientFilters = ({
         inputValue={filters.bloodGroup}
         onChange={(_, value) => onFilterChange("bloodGroup", value)}
         onInputChange={(_, value) => onFilterChange("bloodGroup", value)}
-        sx={{ flex: 0.8, minWidth: 0 }}
+        sx={{ flex: "1 1 135px", minWidth: { xs: "calc(50% - 8px)", sm: 135 } }}
         renderInput={(params) => (
           <TextField {...params} label="Blood Group" size="small" />
         )}
@@ -88,7 +89,7 @@ const PatientFilters = ({
         onChange={(value) => onFilterChange("fromDate", value)}
         maxDate={filters.toDate || undefined}
         slotProps={{ textField: { size: "small", fullWidth: true } }}
-        sx={{ flex: 0.9, minWidth: 0 }}
+        sx={{ flex: "1 1 155px", minWidth: { xs: "calc(50% - 8px)", sm: 155 } }}
       />
 
       <DatePicker
@@ -98,7 +99,7 @@ const PatientFilters = ({
         onChange={(value) => onFilterChange("toDate", value)}
         minDate={filters.fromDate || undefined}
         slotProps={{ textField: { size: "small", fullWidth: true } }}
-        sx={{ flex: 0.9, minWidth: 0 }}
+        sx={{ flex: "1 1 155px", minWidth: { xs: "calc(50% - 8px)", sm: 155 } }}
       />
 
       <Button
@@ -110,12 +111,12 @@ const PatientFilters = ({
           height: "40px",
           minWidth: "105px",
           flexShrink: 0,
-          backgroundColor: COLORS.navy,
-          color: "#FFFFFF",
+          backgroundColor: theme.palette.primary.main,
+          color: theme.palette.primary.contrastText,
           textTransform: "none",
           boxShadow: "none",
           "&:hover": {
-            backgroundColor: "#35336D",
+            backgroundColor: theme.palette.primary.dark,
             boxShadow: "none",
           },
         }}
@@ -132,8 +133,8 @@ const PatientFilters = ({
           height: "40px",
           minWidth: "85px",
           flexShrink: 0,
-          color: COLORS.navy,
-          borderColor: COLORS.navy,
+          color: theme.palette.primary.main,
+          borderColor: theme.palette.primary.main,
           textTransform: "none",
         }}
       >
@@ -148,15 +149,15 @@ const PatientFilters = ({
           height: "45px",
           minWidth: "45px",
           flexShrink: 0,
-          backgroundColor: COLORS.blue,
-          color: COLORS.navy,
+          backgroundColor: theme.palette.primary.main,
+          color: theme.palette.primary.contrastText,
           fontSize: "28px",
           fontWeight: "bold",
-          borderRadius: "8px",
+          borderRadius: 1,
           padding: 0,
           boxShadow: "none",
           "&:hover": {
-            backgroundColor: "#489bc5",
+            backgroundColor: theme.palette.primary.dark,
             boxShadow: "none",
           },
         }}

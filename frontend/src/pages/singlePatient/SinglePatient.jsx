@@ -37,8 +37,6 @@ import {
 import PatientRegistrationDialog from "../patient/components/PatientRegistrationDialog";
 import { patientData } from "../../data/PatientData";
 
-const NAVY = "#222151";
-const BLUE = "#5cadd6";
 const TABS = [
   "Personal Information",
   "Medical Information",
@@ -48,7 +46,7 @@ const TABS = [
 
 const PatientInfoItem = ({ icon: Icon, label, value }) => (
   <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-    <Icon sx={{ fontSize: 32, color: NAVY }} />
+    <Icon sx={{ fontSize: 30, color: "primary.main" }} />
     <Box>
       <Typography fontSize={12} color="text.secondary">
         {label}
@@ -125,14 +123,16 @@ export default function SinglePatient() {
         display: "flex",
         flexDirection: "column",
         gap: 2,
-        p: { xs: 2, md: 3 },
+        p: { xs: 2, sm: 3, md: 4 },
+        width: "100%",
+        minWidth: 0,
       }}
     >
       <Box>
         <Button
           startIcon={<ArrowBack />}
           onClick={() => navigate("/patients")}
-          sx={{ color: NAVY, textTransform: "none" }}
+          sx={{ color: "primary.main", textTransform: "none" }}
         >
           Back to Patients
         </Button>
@@ -141,8 +141,9 @@ export default function SinglePatient() {
       <Paper
         elevation={0}
         sx={{
-          border: "1px solid #D3D3D3",
-          borderRadius: "10px",
+          border: 1,
+          borderColor: "divider",
+          borderRadius: 2,
           overflow: "hidden",
         }}
       >
@@ -156,9 +157,9 @@ export default function SinglePatient() {
           }}
         >
           <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-            <AccountCircle sx={{ fontSize: 60, color: NAVY }} />
+            <AccountCircle sx={{ fontSize: 60, color: "primary.main" }} />
             <Box>
-              <Typography fontSize={27} fontWeight={700} color={NAVY}>
+              <Typography fontSize={27} fontWeight={700} color="primary.main">
                 {patientRecord.patientName}
               </Typography>
               <Typography fontSize={13} color="text.secondary">
@@ -170,7 +171,7 @@ export default function SinglePatient() {
             variant="outlined"
             startIcon={<EditOutlined />}
             onClick={() => setEditDialogOpen(true)}
-            sx={{ color: NAVY, borderColor: BLUE, textTransform: "none" }}
+            sx={{ color: "primary.main", borderColor: "primary.main", textTransform: "none" }}
           >
             Edit Patient
           </Button>
@@ -186,11 +187,11 @@ export default function SinglePatient() {
             "& .MuiTab-root": {
               textTransform: "none",
               fontSize: 15,
-              color: NAVY,
+              color: "primary.main",
               minHeight: 55,
             },
-            "& .Mui-selected": { color: `${BLUE} !important` },
-            "& .MuiTabs-indicator": { backgroundColor: BLUE, height: 3 },
+             "& .Mui-selected": { color: "primary.main" },
+            "& .MuiTabs-indicator": { backgroundColor: "primary.main", height: 3 },
           }}
         >
           {TABS.map((tab) => (
@@ -208,7 +209,7 @@ export default function SinglePatient() {
                   sm: "repeat(2,1fr)",
                   md: "repeat(3,1fr)",
                 },
-                gap: 4,
+                gap: { xs: 2, md: 4 },
               }}
             >
               <PatientInfoItem
@@ -267,11 +268,11 @@ export default function SinglePatient() {
               <TableContainer
                 component={Paper}
                 elevation={0}
-                sx={{ border: "1px solid #D3D3D3", borderRadius: 2 }}
+                sx={{ border: 1, borderColor: "divider", borderRadius: 2 }}
               >
                 <Table>
                   <TableHead>
-                    <TableRow sx={{ backgroundColor: "#F5F5FA" }}>
+                    <TableRow sx={{ backgroundColor: "action.selected" }}>
                       {[
                         "Sr. No.",
                         "Medical Information",
@@ -281,7 +282,7 @@ export default function SinglePatient() {
                       ].map((heading) => (
                         <TableCell
                           key={heading}
-                          sx={{ fontWeight: 700, color: NAVY }}
+                          sx={{ fontWeight: 700, color: "primary.main" }}
                         >
                           {heading}
                         </TableCell>
@@ -352,7 +353,7 @@ export default function SinglePatient() {
                   <Paper
                     key={note.id}
                     variant="outlined"
-                    sx={{ p: 2, mb: 1.5 }}
+                    sx={{ p: 2, mb: 1.5, borderColor: "divider", bgcolor: "background.paper" }}
                   >
                     <Box
                       sx={{
