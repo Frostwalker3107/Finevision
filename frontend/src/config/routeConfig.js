@@ -58,6 +58,16 @@ export const ROUTE_CONFIG = {
     showInHeader: true,
   },
 
+  singleOrder: {
+  id: "singleOrder",
+  path: "/orders/:srNo",
+  title: "Order Details",
+  icon: LuGlasses,
+  component: lazy(() => import("../pages/singleOrder/SingleOrder")),
+  showInNavigation: false,
+  showInHeader: true,
+},
+
   settings: {
     id: "settings",
     path: "/settings",

@@ -55,16 +55,33 @@ const formatDate = (value) =>
   value && isValid(value) ? format(value, "dd/MM/yyyy") : "";
 
 const getInitialValues = (patient) => {
-  if (!patient) return { ...INITIAL_REGISTRATION, heardAboutUs: [] };
-  const merged = { ...INITIAL_REGISTRATION, ...patient };
+  if (!patient) {
+    return {
+      ...INITIAL_REGISTRATION,
+      heardAboutUs: [],
+    };
+  }
+
+  const merged = {
+    ...INITIAL_REGISTRATION,
+    ...patient,
+  };
+
+  // Map the existing patient ID when the separate field is unavailable.
+  merged.patientId = patient.patientId || patient.srNo || "";
+
   merged.patientMobile = patient.patientMobile || patient.mobileNo || "";
+
   merged.heardAboutUs = Array.isArray(patient.heardAboutUs)
     ? patient.heardAboutUs
     : [];
+
   merged.declarationAccepted = patient.declarationAccepted ?? true;
+
   DATE_FIELDS.forEach((field) => {
     merged[field] = parsePatientDate(patient[field]);
   });
+
   return merged;
 };
 
@@ -75,7 +92,9 @@ const getInputSx = (theme) => ({
   "& .MuiInput-underline:hover:not(.Mui-disabled):before": {
     borderBottomColor: theme.palette.primary.main,
   },
-  "& .MuiInput-underline:after": { borderBottomColor: theme.palette.primary.main },
+  "& .MuiInput-underline:after": {
+    borderBottomColor: theme.palette.primary.main,
+  },
   "& .MuiFormHelperText-root": { marginLeft: 0, fontSize: 10 },
 });
 
@@ -204,14 +223,28 @@ function FormSection({ section, values, errors, onChange, onReferralChange }) {
           minHeight: 22,
         }}
       >
-        <Typography sx={{ color: theme.palette.primary.main, fontSize: 13, fontWeight: 800 }}>
+        <Typography
+          sx={{
+            color: theme.palette.primary.main,
+            fontSize: 13,
+            fontWeight: 800,
+          }}
+        >
           {section.number}.
         </Typography>
-        <Typography sx={{ color: theme.palette.primary.main, fontSize: 13, fontWeight: 800 }}>
+        <Typography
+          sx={{
+            color: theme.palette.primary.main,
+            fontSize: 13,
+            fontWeight: 800,
+          }}
+        >
           {section.title}
         </Typography>
         {section.subtitle && (
-          <Typography sx={{ color: theme.palette.text.secondary, fontSize: 10.5 }}>
+          <Typography
+            sx={{ color: theme.palette.text.secondary, fontSize: 10.5 }}
+          >
             {section.subtitle}
           </Typography>
         )}
@@ -223,7 +256,10 @@ function FormSection({ section, values, errors, onChange, onReferralChange }) {
             key={`${section.number}-${index}`}
             sx={{
               display: "grid",
-              gridTemplateColumns: { xs: "1fr", sm: "repeat(12,minmax(0,1fr))" },
+              gridTemplateColumns: {
+                xs: "1fr",
+                sm: "repeat(12,minmax(0,1fr))",
+              },
               gap: 0,
             }}
           >
@@ -554,7 +590,10 @@ export default function PatientRegistrationDialog({
           onClick={submit}
           variant="contained"
           disabled={saving}
-          sx={{ bgcolor: "primary.main", "&:hover": { bgcolor: "primary.dark" } }}
+          sx={{
+            bgcolor: "primary.main",
+            "&:hover": { bgcolor: "primary.dark" },
+          }}
         >
           {saving
             ? "Saving..."

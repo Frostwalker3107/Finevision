@@ -3,42 +3,80 @@ import { useState, useCallback } from "react";
 import PatientService from "../service/PatientService";
 
 const usePatient = () => {
-    const [patients, setPatients] = useState([]);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState(null);
+  const [patients, setPatients] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
 
-    const fetchPatients = useCallback(async () => {
-        try {
-            setLoading(true);
-            setError(null);
+  const fetchPatients = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
 
-            const response = await PatientService.getPatientData();
+      const result = await PatientService.getPatientData();
 
-            setPatients(response.data ?? []);
-        } catch (err) {
-            setError(err.message || "Failed to fetch patient data");
-        } finally {
-            setLoading(false);
-        }
-    }, []);
+      if (!result?.success) {
+        throw new Error(
+          result?.message || "Failed to fetch patient data."
+        );
+      }
 
-    const createPatient = useCallback(async (patientData) => {
-        const response = await PatientService.createPatient(patientData);
+      setPatients(result.data ?? []);
+      return result;
+    } catch (err) {
+      setError(err.message || "Failed to fetch patient data.");
+      return {
+        success: false,
+        message: err.message,
+        data: [],
+      };
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-        if (response.success) {
-            await fetchPatients();
-        }
+  const createPatient = useCallback(
+    async (patientData) => {
+      const result = await PatientService.createPatient(patientData);
 
-        return response;
-    }, [fetchPatients]);
+      if (!result?.success) {
+        throw new Error(
+          result?.message || "Unable to create patient."
+        );
+      }
 
-    return {
-        patients,
-        loading,
-        error,
-        fetchPatients,
-        createPatient,
-    };
+      await fetchPatients();
+      return result;
+    },
+    [fetchPatients]
+  );
+
+  const updatePatient = useCallback(
+    async (srNo, patientData) => {
+      const result = await PatientService.updatePatient(
+        srNo,
+        patientData
+      );
+
+      if (!result?.success) {
+        throw new Error(
+          result?.message || "Unable to update patient."
+        );
+      }
+
+      await fetchPatients();
+      return result;
+    },
+    [fetchPatients]
+  );
+
+  return {
+    patients,
+    loading,
+    error,
+    fetchPatients,
+    createPatient,
+    updatePatient,
+  };
 };
 
 export default usePatient;
