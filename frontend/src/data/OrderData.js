@@ -1,7 +1,7 @@
 export const orderData = [
   {
     "srNo": "1",
-    "patientName": "Arnav Sohani",
+    "patientName": "Patient1",
     "lensType": "Spectacles",
     "orderDate": "09-05-2026",
     "quantity": "1",
@@ -31,7 +31,7 @@ export const orderData = [
   },
   {
     "srNo": "2",
-    "patientName": "Aaron Mistri",
+    "patientName": "Patient2",
     "lensType": "Contact Lens",
     "orderDate": "11-11-2025",
     "quantity": "2",
@@ -61,7 +61,7 @@ export const orderData = [
   },
   {
     "srNo": "3",
-    "patientName": "Kaushik Patwardhan",
+    "patientName": "Patient3",
     "lensType": "Spectacles",
     "orderDate": "11-10-2026",
     "quantity": "1",
@@ -91,7 +91,7 @@ export const orderData = [
   },
   {
     "srNo": "4",
-    "patientName": "Sandeep Sohani",
+    "patientName": "Patient4",
     "lensType": "Spectacles",
     "orderDate": "02-06-2026",
     "quantity": "3",
@@ -121,7 +121,7 @@ export const orderData = [
   },
   {
     "srNo": "5",
-    "patientName": "Prajakta Sohani",
+    "patientName": "Patient5",
     "lensType": "Spectacles",
     "orderDate": "02-06-2026",
     "quantity": "2",
