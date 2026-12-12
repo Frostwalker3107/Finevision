@@ -5,74 +5,52 @@ export const patientData = [
     srNo: "1",
     patientId: "1",
     patientName: "Patient1",
-    dateOfBirth: null,
+    registrationDate: null,
     age: "21",
     gender: "Male",
-    fileNo: "",
-    registrationDate: null,
-    schoolOccupation: "",
-    gradeClass: "",
-    residentialAddress: "",
-    city: "",
-    state: "",
-    pinCode: "",
-    emailId: "patient1@gmail.com",
+    occupation: "",
+    chiefComplaints: "",
+    history: "",
 
-    // Parent / Guardian Details
-    fatherName: "",
-    fatherMobile: "",
-    fatherOccupation: "",
-    motherName: "",
-    motherMobile: "",
-    motherOccupation: "",
-    primaryContactPerson: "",
-    primaryContactRelationship: "",
-    primaryContactEmail: "",
+    // Vision
+    unaidedRight: "",
+    unaidedLeft: "",
+    aidedRight: "",
+    aidedLeft: "",
+    pinholeRight: "",
+    pinholeLeft: "",
 
-    // Contact Numbers
-    patientMobile: "1234567890",
-    mobileNo: "1234567890",
-    homeLandline: "",
-    whatsappNumber: "",
-    alternateContact: "",
+    // Previous Glass Prescription
+    previousDistanceRight: "",
+    previousDistanceLeft: "",
+    previousNearRight: "",
+    previousNearLeft: "",
+    typeOfGlass: "",
 
-    // Emergency Contact
-    emergencyContactName: "",
-    emergencyRelationship: "",
-    emergencyPhone: "",
-    emergencyAlternatePhone: "",
+    // Cover Test
+    coverTestDistance: "",
+    coverTestNear: "",
 
-    // Referral Details
-    referredBy: "",
-    referringDoctorClinic: "",
-    referralDate: null,
-    heardAboutUs: [],
-    referralOther: "",
+    // AR Reading
+    arRightEye: "",
+    arLeftEye: "",
+    ipd: "",
 
-    // Insurance / Payment Details
-    insuranceProvider: "",
-    policyIdNumber: "",
-    insuranceValidUntil: null,
-    policyHolderName: "",
-    policyHolderRelationship: "",
-    policyHolderContact: "",
-    paymentMode: "",
+    // Keratometry
+    keratometryK1Right: "",
+    keratometryK1Left: "",
+    keratometryK2Right: "",
+    keratometryK2Left: "",
 
-    // Accompanying Person
-    accompanyingPersonName: "",
-    accompanyingPersonRelationship: "",
-    accompanyingPersonContact: "",
+    // Slit Lamp Examination
+    slitLampRightEye: "",
+    slitLampLeftEye: "",
 
-    // Declaration
-    declarationAccepted: false,
-    patientGuardianSignature: "",
-    declarationDate: null,
-    staffSignature: "",
-    staffNameDesignation: "",
-
-    // Additional Patient Information
-    lastVisitDate: "08-10-2026",
-    bloodGroup: "A+",
+    // Subjective Refraction
+    subjectiveDistanceRight: "",
+    subjectiveDistanceLeft: "",
+    subjectiveNearRight: "",
+    subjectiveNearLeft: "",
   },
 
   {
@@ -80,74 +58,52 @@ export const patientData = [
     srNo: "2",
     patientId: "2",
     patientName: "Patient2",
-    dateOfBirth: null,
+    registrationDate: null,
     age: "22",
     gender: "Female",
-    fileNo: "",
-    registrationDate: null,
-    schoolOccupation: "",
-    gradeClass: "",
-    residentialAddress: "",
-    city: "",
-    state: "",
-    pinCode: "",
-    emailId: "patient2@gmail.com",
+    occupation: "",
+    chiefComplaints: "",
+    history: "",
 
-    // Parent / Guardian Details
-    fatherName: "",
-    fatherMobile: "",
-    fatherOccupation: "",
-    motherName: "",
-    motherMobile: "",
-    motherOccupation: "",
-    primaryContactPerson: "",
-    primaryContactRelationship: "",
-    primaryContactEmail: "",
+    // Vision
+    unaidedRight: "",
+    unaidedLeft: "",
+    aidedRight: "",
+    aidedLeft: "",
+    pinholeRight: "",
+    pinholeLeft: "",
 
-    // Contact Numbers
-    patientMobile: "9876543210",
-    mobileNo: "9876543210",
-    homeLandline: "",
-    whatsappNumber: "",
-    alternateContact: "",
+    // Previous Glass Prescription
+    previousDistanceRight: "",
+    previousDistanceLeft: "",
+    previousNearRight: "",
+    previousNearLeft: "",
+    typeOfGlass: "",
 
-    // Emergency Contact
-    emergencyContactName: "",
-    emergencyRelationship: "",
-    emergencyPhone: "",
-    emergencyAlternatePhone: "",
+    // Cover Test
+    coverTestDistance: "",
+    coverTestNear: "",
 
-    // Referral Details
-    referredBy: "",
-    referringDoctorClinic: "",
-    referralDate: null,
-    heardAboutUs: [],
-    referralOther: "",
+    // AR Reading
+    arRightEye: "",
+    arLeftEye: "",
+    ipd: "",
 
-    // Insurance / Payment Details
-    insuranceProvider: "",
-    policyIdNumber: "",
-    insuranceValidUntil: null,
-    policyHolderName: "",
-    policyHolderRelationship: "",
-    policyHolderContact: "",
-    paymentMode: "",
+    // Keratometry
+    keratometryK1Right: "",
+    keratometryK1Left: "",
+    keratometryK2Right: "",
+    keratometryK2Left: "",
 
-    // Accompanying Person
-    accompanyingPersonName: "",
-    accompanyingPersonRelationship: "",
-    accompanyingPersonContact: "",
+    // Slit Lamp Examination
+    slitLampRightEye: "",
+    slitLampLeftEye: "",
 
-    // Declaration
-    declarationAccepted: false,
-    patientGuardianSignature: "",
-    declarationDate: null,
-    staffSignature: "",
-    staffNameDesignation: "",
-
-    // Additional Patient Information
-    lastVisitDate: "08-10-2026",
-    bloodGroup: "B+",
+    // Subjective Refraction
+    subjectiveDistanceRight: "",
+    subjectiveDistanceLeft: "",
+    subjectiveNearRight: "",
+    subjectiveNearLeft: "",
   },
 
   {
@@ -155,74 +111,52 @@ export const patientData = [
     srNo: "3",
     patientId: "3",
     patientName: "Patient3",
-    dateOfBirth: null,
+    registrationDate: null,
     age: "23",
     gender: "Male",
-    fileNo: "",
-    registrationDate: null,
-    schoolOccupation: "",
-    gradeClass: "",
-    residentialAddress: "",
-    city: "",
-    state: "",
-    pinCode: "",
-    emailId: "patient3@gmail.com",
+    occupation: "",
+    chiefComplaints: "",
+    history: "",
 
-    // Parent / Guardian Details
-    fatherName: "",
-    fatherMobile: "",
-    fatherOccupation: "",
-    motherName: "",
-    motherMobile: "",
-    motherOccupation: "",
-    primaryContactPerson: "",
-    primaryContactRelationship: "",
-    primaryContactEmail: "",
+    // Vision
+    unaidedRight: "",
+    unaidedLeft: "",
+    aidedRight: "",
+    aidedLeft: "",
+    pinholeRight: "",
+    pinholeLeft: "",
 
-    // Contact Numbers
-    patientMobile: "1357902468",
-    mobileNo: "1357902468",
-    homeLandline: "",
-    whatsappNumber: "",
-    alternateContact: "",
+    // Previous Glass Prescription
+    previousDistanceRight: "",
+    previousDistanceLeft: "",
+    previousNearRight: "",
+    previousNearLeft: "",
+    typeOfGlass: "",
 
-    // Emergency Contact
-    emergencyContactName: "",
-    emergencyRelationship: "",
-    emergencyPhone: "",
-    emergencyAlternatePhone: "",
+    // Cover Test
+    coverTestDistance: "",
+    coverTestNear: "",
 
-    // Referral Details
-    referredBy: "",
-    referringDoctorClinic: "",
-    referralDate: null,
-    heardAboutUs: [],
-    referralOther: "",
+    // AR Reading
+    arRightEye: "",
+    arLeftEye: "",
+    ipd: "",
 
-    // Insurance / Payment Details
-    insuranceProvider: "",
-    policyIdNumber: "",
-    insuranceValidUntil: null,
-    policyHolderName: "",
-    policyHolderRelationship: "",
-    policyHolderContact: "",
-    paymentMode: "",
+    // Keratometry
+    keratometryK1Right: "",
+    keratometryK1Left: "",
+    keratometryK2Right: "",
+    keratometryK2Left: "",
 
-    // Accompanying Person
-    accompanyingPersonName: "",
-    accompanyingPersonRelationship: "",
-    accompanyingPersonContact: "",
+    // Slit Lamp Examination
+    slitLampRightEye: "",
+    slitLampLeftEye: "",
 
-    // Declaration
-    declarationAccepted: false,
-    patientGuardianSignature: "",
-    declarationDate: null,
-    staffSignature: "",
-    staffNameDesignation: "",
-
-    // Additional Patient Information
-    lastVisitDate: "09-09-2026",
-    bloodGroup: "C+",
+    // Subjective Refraction
+    subjectiveDistanceRight: "",
+    subjectiveDistanceLeft: "",
+    subjectiveNearRight: "",
+    subjectiveNearLeft: "",
   },
 
   {
@@ -230,74 +164,52 @@ export const patientData = [
     srNo: "4",
     patientId: "4",
     patientName: "Patient4",
-    dateOfBirth: null,
+    registrationDate: null,
     age: "24",
     gender: "Female",
-    fileNo: "",
-    registrationDate: null,
-    schoolOccupation: "",
-    gradeClass: "",
-    residentialAddress: "",
-    city: "",
-    state: "",
-    pinCode: "",
-    emailId: "patient4@gmail.com",
+    occupation: "",
+    chiefComplaints: "",
+    history: "",
 
-    // Parent / Guardian Details
-    fatherName: "",
-    fatherMobile: "",
-    fatherOccupation: "",
-    motherName: "",
-    motherMobile: "",
-    motherOccupation: "",
-    primaryContactPerson: "",
-    primaryContactRelationship: "",
-    primaryContactEmail: "",
+    // Vision
+    unaidedRight: "",
+    unaidedLeft: "",
+    aidedRight: "",
+    aidedLeft: "",
+    pinholeRight: "",
+    pinholeLeft: "",
 
-    // Contact Numbers
-    patientMobile: "0246813579",
-    mobileNo: "0246813579",
-    homeLandline: "",
-    whatsappNumber: "",
-    alternateContact: "",
+    // Previous Glass Prescription
+    previousDistanceRight: "",
+    previousDistanceLeft: "",
+    previousNearRight: "",
+    previousNearLeft: "",
+    typeOfGlass: "",
 
-    // Emergency Contact
-    emergencyContactName: "",
-    emergencyRelationship: "",
-    emergencyPhone: "",
-    emergencyAlternatePhone: "",
+    // Cover Test
+    coverTestDistance: "",
+    coverTestNear: "",
 
-    // Referral Details
-    referredBy: "",
-    referringDoctorClinic: "",
-    referralDate: null,
-    heardAboutUs: [],
-    referralOther: "",
+    // AR Reading
+    arRightEye: "",
+    arLeftEye: "",
+    ipd: "",
 
-    // Insurance / Payment Details
-    insuranceProvider: "",
-    policyIdNumber: "",
-    insuranceValidUntil: null,
-    policyHolderName: "",
-    policyHolderRelationship: "",
-    policyHolderContact: "",
-    paymentMode: "",
+    // Keratometry
+    keratometryK1Right: "",
+    keratometryK1Left: "",
+    keratometryK2Right: "",
+    keratometryK2Left: "",
 
-    // Accompanying Person
-    accompanyingPersonName: "",
-    accompanyingPersonRelationship: "",
-    accompanyingPersonContact: "",
+    // Slit Lamp Examination
+    slitLampRightEye: "",
+    slitLampLeftEye: "",
 
-    // Declaration
-    declarationAccepted: false,
-    patientGuardianSignature: "",
-    declarationDate: null,
-    staffSignature: "",
-    staffNameDesignation: "",
-
-    // Additional Patient Information
-    lastVisitDate: "05-10-2026",
-    bloodGroup: "D+",
+    // Subjective Refraction
+    subjectiveDistanceRight: "",
+    subjectiveDistanceLeft: "",
+    subjectiveNearRight: "",
+    subjectiveNearLeft: "",
   },
 
   {
@@ -305,73 +217,51 @@ export const patientData = [
     srNo: "5",
     patientId: "5",
     patientName: "Patient5",
-    dateOfBirth: null,
+    registrationDate: null,
     age: "25",
     gender: "Male",
-    fileNo: "",
-    registrationDate: null,
-    schoolOccupation: "",
-    gradeClass: "",
-    residentialAddress: "",
-    city: "",
-    state: "",
-    pinCode: "",
-    emailId: "patient5@gmail.com",
+    occupation: "",
+    chiefComplaints: "",
+    history: "",
 
-    // Parent / Guardian Details
-    fatherName: "",
-    fatherMobile: "",
-    fatherOccupation: "",
-    motherName: "",
-    motherMobile: "",
-    motherOccupation: "",
-    primaryContactPerson: "",
-    primaryContactRelationship: "",
-    primaryContactEmail: "",
+    // Vision
+    unaidedRight: "",
+    unaidedLeft: "",
+    aidedRight: "",
+    aidedLeft: "",
+    pinholeRight: "",
+    pinholeLeft: "",
 
-    // Contact Numbers
-    patientMobile: "9517538642",
-    mobileNo: "9517538642",
-    homeLandline: "",
-    whatsappNumber: "",
-    alternateContact: "",
+    // Previous Glass Prescription
+    previousDistanceRight: "",
+    previousDistanceLeft: "",
+    previousNearRight: "",
+    previousNearLeft: "",
+    typeOfGlass: "",
 
-    // Emergency Contact
-    emergencyContactName: "",
-    emergencyRelationship: "",
-    emergencyPhone: "",
-    emergencyAlternatePhone: "",
+    // Cover Test
+    coverTestDistance: "",
+    coverTestNear: "",
 
-    // Referral Details
-    referredBy: "",
-    referringDoctorClinic: "",
-    referralDate: null,
-    heardAboutUs: [],
-    referralOther: "",
+    // AR Reading
+    arRightEye: "",
+    arLeftEye: "",
+    ipd: "",
 
-    // Insurance / Payment Details
-    insuranceProvider: "",
-    policyIdNumber: "",
-    insuranceValidUntil: null,
-    policyHolderName: "",
-    policyHolderRelationship: "",
-    policyHolderContact: "",
-    paymentMode: "",
+    // Keratometry
+    keratometryK1Right: "",
+    keratometryK1Left: "",
+    keratometryK2Right: "",
+    keratometryK2Left: "",
 
-    // Accompanying Person
-    accompanyingPersonName: "",
-    accompanyingPersonRelationship: "",
-    accompanyingPersonContact: "",
+    // Slit Lamp Examination
+    slitLampRightEye: "",
+    slitLampLeftEye: "",
 
-    // Declaration
-    declarationAccepted: false,
-    patientGuardianSignature: "",
-    declarationDate: null,
-    staffSignature: "",
-    staffNameDesignation: "",
-
-    // Additional Patient Information
-    lastVisitDate: "05-07-2025",
-    bloodGroup: "E+",
+    // Subjective Refraction
+    subjectiveDistanceRight: "",
+    subjectiveDistanceLeft: "",
+    subjectiveNearRight: "",
+    subjectiveNearLeft: "",
   },
 ];

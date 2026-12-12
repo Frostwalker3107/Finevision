@@ -1,4 +1,6 @@
+
 import { patientData } from "../../../data/PatientData";
+import { INITIAL_REGISTRATION } from "../constants/PatientConstants";
 
 export const response = {
   success: true,
@@ -44,12 +46,10 @@ const PatientService = {
       ) + 1;
 
     const newPatient = {
+      ...INITIAL_REGISTRATION,
       ...patientPayload,
       srNo: String(nextSrNo),
-      mobileNo:
-        patientPayload.patientMobile ||
-        patientPayload.mobileNo ||
-        "",
+      patientId: patientPayload.patientId || String(nextSrNo),
     };
 
     response.data.push(newPatient);
@@ -77,14 +77,11 @@ const PatientService = {
     const existingPatient = response.data[patientIndex];
 
     const updatedPatient = {
+      ...INITIAL_REGISTRATION,
       ...existingPatient,
       ...patientPayload,
       srNo: existingPatient.srNo,
-      mobileNo:
-        patientPayload.patientMobile ||
-        patientPayload.mobileNo ||
-        existingPatient.mobileNo ||
-        "",
+      patientId: existingPatient.patientId,
     };
 
     response.data[patientIndex] = updatedPatient;

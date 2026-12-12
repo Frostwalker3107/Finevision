@@ -1,36 +1,27 @@
-
 import { useCallback, useEffect, useState } from "react";
 
-import {
-  Alert,
-  Snackbar,
-} from "@mui/material";
+import { Alert, Snackbar } from "@mui/material";
 
 import { APP_CONFIG } from "../../../config/appConfig";
 
 import { subscribeToToast } from "./alertToast";
 
 const AlertToastProvider = () => {
-  const [notificationQueue, setNotificationQueue] =
-    useState([]);
+  const [notificationQueue, setNotificationQueue] = useState([]);
 
   useEffect(() => {
-    const unsubscribe = subscribeToToast(
-      (newNotification) => {
-        setNotificationQueue((previousQueue) => [
-          ...previousQueue,
-          newNotification,
-        ]);
-      }
-    );
+    const unsubscribe = subscribeToToast((newNotification) => {
+      setNotificationQueue((previousQueue) => [
+        ...previousQueue,
+        newNotification,
+      ]);
+    });
 
     return unsubscribe;
   }, []);
 
   const removeCurrentNotification = useCallback(() => {
-    setNotificationQueue((previousQueue) =>
-      previousQueue.slice(1)
-    );
+    setNotificationQueue((previousQueue) => previousQueue.slice(1));
   }, []);
 
   const handleClose = useCallback(
@@ -41,7 +32,7 @@ const AlertToastProvider = () => {
 
       removeCurrentNotification();
     },
-    [removeCurrentNotification]
+    [removeCurrentNotification],
   );
 
   const currentNotification = notificationQueue[0] ?? null;
@@ -50,13 +41,9 @@ const AlertToastProvider = () => {
     <Snackbar
       key={currentNotification?.id}
       open={Boolean(currentNotification)}
-      autoHideDuration={
-        APP_CONFIG.ui.notifications.autoHideDuration
-      }
+      autoHideDuration={APP_CONFIG.ui.notifications.autoHideDuration}
       onClose={handleClose}
-      anchorOrigin={
-        APP_CONFIG.ui.notifications.anchorOrigin
-      }
+      anchorOrigin={APP_CONFIG.ui.notifications.anchorOrigin}
     >
       {currentNotification ? (
         <Alert

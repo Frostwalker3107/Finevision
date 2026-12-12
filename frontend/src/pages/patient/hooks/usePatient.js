@@ -7,6 +7,7 @@ const usePatient = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
+  // Fetch all patients
   const fetchPatients = useCallback(async () => {
     try {
       setLoading(true);
@@ -21,9 +22,11 @@ const usePatient = () => {
       }
 
       setPatients(result.data ?? []);
+
       return result;
     } catch (err) {
       setError(err.message || "Failed to fetch patient data.");
+
       return {
         success: false,
         message: err.message,
@@ -34,8 +37,12 @@ const usePatient = () => {
     }
   }, []);
 
-  const createPatient = useCallback(
-    async (patientData) => {
+  // Create patient
+  const createPatient = useCallback(async (patientData) => {
+    try {
+      setLoading(true);
+      setError(null);
+
       const result = await PatientService.createPatient(patientData);
 
       if (!result?.success) {
@@ -44,14 +51,26 @@ const usePatient = () => {
         );
       }
 
-      await fetchPatients();
-      return result;
-    },
-    [fetchPatients]
-  );
+      setPatients((previousPatients) => [
+        ...previousPatients,
+        result.data,
+      ]);
 
-  const updatePatient = useCallback(
-    async (srNo, patientData) => {
+      return result;
+    } catch (err) {
+      setError(err.message || "Unable to create patient.");
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Update patient
+  const updatePatient = useCallback(async (srNo, patientData) => {
+    try {
+      setLoading(true);
+      setError(null);
+
       const result = await PatientService.updatePatient(
         srNo,
         patientData
@@ -63,11 +82,22 @@ const usePatient = () => {
         );
       }
 
-      await fetchPatients();
+      setPatients((previousPatients) =>
+        previousPatients.map((patient) =>
+          String(patient.srNo) === String(srNo)
+            ? result.data
+            : patient
+        )
+      );
+
       return result;
-    },
-    [fetchPatients]
-  );
+    } catch (err) {
+      setError(err.message || "Unable to update patient.");
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   return {
     patients,

@@ -1,4 +1,3 @@
-
 const listeners = new Set();
 
 let notificationId = 0;
@@ -28,17 +27,13 @@ const notify = (severity, message) => {
 };
 
 export const alertToast = {
-  success: (message) =>
-    notify("success", message),
+  success: (message) => notify("success", message),
 
-  error: (message) =>
-    notify("error", message),
+  error: (message) => notify("error", message),
 
-  warning: (message) =>
-    notify("warning", message),
+  warning: (message) => notify("warning", message),
 
-  info: (message) =>
-    notify("info", message),
+  info: (message) => notify("info", message),
 };
 
 export const subscribeToToast = subscribe;

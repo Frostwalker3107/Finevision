@@ -5,8 +5,6 @@ import { useNavigate, useParams } from "react-router-dom";
 import {
   AccountCircle,
   ArrowBack,
-  Phone,
-  Email,
   Cake,
   People,
   Event,
@@ -48,20 +46,92 @@ const TABS = [
   "Notes",
 ];
 
+const formatDate = (value) => {
+  if (!value) return "—";
+
+  const date = value instanceof Date ? value : new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return String(value);
+  }
+
+  return date.toLocaleDateString("en-GB");
+};
+
 const PatientInfoItem = ({ icon: Icon, label, value }) => (
   <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
     <Icon sx={{ fontSize: 30, color: "primary.main" }} />
 
-    <Box>
+    <Box sx={{ minWidth: 0 }}>
       <Typography fontSize={12} color="text.secondary">
         {label}
       </Typography>
 
-      <Typography fontSize={14} fontWeight={600}>
+      <Typography
+        fontSize={14}
+        fontWeight={600}
+        sx={{ overflowWrap: "anywhere" }}
+      >
         {value || "—"}
       </Typography>
     </Box>
   </Box>
+);
+
+const InfoSection = ({ title, fields }) => (
+  <Paper
+    variant="outlined"
+    sx={{
+      borderColor: "divider",
+      borderRadius: 2,
+      overflow: "hidden",
+      height: "100%",
+    }}
+  >
+    <Box
+      sx={{
+        px: 2,
+        py: 1.5,
+        backgroundColor: "action.selected",
+      }}
+    >
+      <Typography fontWeight={700} color="primary.main">
+        {title}
+      </Typography>
+    </Box>
+
+    <Divider />
+
+    <TableContainer>
+      <Table size="small">
+        <TableBody>
+          {fields.map((field) => (
+            <TableRow key={field.label}>
+              <TableCell
+                sx={{
+                  width: "45%",
+                  fontWeight: 600,
+                  color: "text.secondary",
+                  borderColor: "divider",
+                }}
+              >
+                {field.label}
+              </TableCell>
+
+              <TableCell
+                sx={{
+                  borderColor: "divider",
+                  overflowWrap: "anywhere",
+                }}
+              >
+                {field.value || "—"}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </TableContainer>
+  </Paper>
 );
 
 export default function SinglePatient() {
@@ -81,7 +151,7 @@ export default function SinglePatient() {
   const [selectedNote, setSelectedNote] = useState(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
-  // Fetch the selected patient's latest available record.
+  // Fetch selected patient
   useEffect(() => {
     let active = true;
 
@@ -93,9 +163,7 @@ export default function SinglePatient() {
         const result = await PatientService.getPatientById(srNo);
 
         if (!result?.success || !result.data) {
-          throw new Error(
-            result?.message || "Patient not found."
-          );
+          throw new Error(result?.message || "Patient not found.");
         }
 
         if (active) {
@@ -124,12 +192,9 @@ export default function SinglePatient() {
     };
   }, [srNo]);
 
-  // Update the existing patient.
+  // Update patient
   const handleUpdatePatient = async (payload) => {
-    const result = await PatientService.updatePatient(
-      srNo,
-      payload
-    );
+    const result = await PatientService.updatePatient(srNo, payload);
 
     if (!result?.success || !result.data) {
       throw new Error(
@@ -143,6 +208,7 @@ export default function SinglePatient() {
     return result;
   };
 
+  // Save note
   const handleSaveNote = () => {
     const trimmed = noteText.trim();
 
@@ -161,6 +227,7 @@ export default function SinglePatient() {
     setNoteDialogOpen(false);
   };
 
+  // Delete note
   const handleDeleteNote = () => {
     setNotes((previous) =>
       previous.filter((note) => note.id !== selectedNote)
@@ -192,6 +259,181 @@ export default function SinglePatient() {
     );
   }
 
+  const patientDetails = [
+    {
+      icon: People,
+      label: "Patient Name",
+      value: patientRecord.patientName,
+    },
+    {
+      icon: Cake,
+      label: "Age",
+      value: patientRecord.age,
+    },
+    {
+      icon: People,
+      label: "Gender",
+      value: patientRecord.gender,
+    },
+    {
+      icon: Event,
+      label: "Registration Date",
+      value: formatDate(patientRecord.registrationDate),
+    },
+    {
+      icon: People,
+      label: "Occupation",
+      value: patientRecord.occupation,
+    },
+    {
+      icon: People,
+      label: "Patient ID",
+      value: patientRecord.patientId || patientRecord.srNo,
+    },
+  ];
+
+  const medicalSections = [
+    {
+      title: "Vision",
+      fields: [
+        {
+          label: "Unaided Right Eye",
+          value: patientRecord.unaidedRight,
+        },
+        {
+          label: "Unaided Left Eye",
+          value: patientRecord.unaidedLeft,
+        },
+        {
+          label: "Aided Right Eye",
+          value: patientRecord.aidedRight,
+        },
+        {
+          label: "Aided Left Eye",
+          value: patientRecord.aidedLeft,
+        },
+        {
+          label: "Pinhole Right Eye",
+          value: patientRecord.pinholeRight,
+        },
+        {
+          label: "Pinhole Left Eye",
+          value: patientRecord.pinholeLeft,
+        },
+      ],
+    },
+    {
+      title: "Previous Glass Prescription",
+      fields: [
+        {
+          label: "Distance Right Eye",
+          value: patientRecord.previousDistanceRight,
+        },
+        {
+          label: "Distance Left Eye",
+          value: patientRecord.previousDistanceLeft,
+        },
+        {
+          label: "Near Right Eye",
+          value: patientRecord.previousNearRight,
+        },
+        {
+          label: "Near Left Eye",
+          value: patientRecord.previousNearLeft,
+        },
+        {
+          label: "Type of Glass",
+          value: patientRecord.typeOfGlass,
+        },
+      ],
+    },
+    {
+      title: "Cover Test",
+      fields: [
+        {
+          label: "Distance",
+          value: patientRecord.coverTestDistance,
+        },
+        {
+          label: "Near",
+          value: patientRecord.coverTestNear,
+        },
+      ],
+    },
+    {
+      title: "AR Reading",
+      fields: [
+        {
+          label: "Right Eye",
+          value: patientRecord.arRightEye,
+        },
+        {
+          label: "Left Eye",
+          value: patientRecord.arLeftEye,
+        },
+        {
+          label: "IPD",
+          value: patientRecord.ipd,
+        },
+      ],
+    },
+    {
+      title: "Keratometry",
+      fields: [
+        {
+          label: "K1 Right Eye",
+          value: patientRecord.keratometryK1Right,
+        },
+        {
+          label: "K1 Left Eye",
+          value: patientRecord.keratometryK1Left,
+        },
+        {
+          label: "K2 Right Eye",
+          value: patientRecord.keratometryK2Right,
+        },
+        {
+          label: "K2 Left Eye",
+          value: patientRecord.keratometryK2Left,
+        },
+      ],
+    },
+    {
+      title: "Slit Lamp Examination",
+      fields: [
+        {
+          label: "Right Eye",
+          value: patientRecord.slitLampRightEye,
+        },
+        {
+          label: "Left Eye",
+          value: patientRecord.slitLampLeftEye,
+        },
+      ],
+    },
+    {
+      title: "Subjective Refraction",
+      fields: [
+        {
+          label: "Distance Right Eye",
+          value: patientRecord.subjectiveDistanceRight,
+        },
+        {
+          label: "Distance Left Eye",
+          value: patientRecord.subjectiveDistanceLeft,
+        },
+        {
+          label: "Near Right Eye",
+          value: patientRecord.subjectiveNearRight,
+        },
+        {
+          label: "Near Left Eye",
+          value: patientRecord.subjectiveNearLeft,
+        },
+      ],
+    },
+  ];
+
   return (
     <Box
       sx={{
@@ -203,6 +445,7 @@ export default function SinglePatient() {
         minWidth: 0,
       }}
     >
+      {/* Back Button */}
       <Box>
         <Button
           startIcon={<ArrowBack />}
@@ -262,7 +505,7 @@ export default function SinglePatient() {
               </Typography>
 
               <Typography fontSize={13} color="text.secondary">
-                Patient ID: {patientRecord.srNo}
+                Patient ID: {patientRecord.patientId || patientRecord.srNo}
               </Typography>
             </Box>
           </Box>
@@ -321,68 +564,20 @@ export default function SinglePatient() {
                 display: "grid",
                 gridTemplateColumns: {
                   xs: "1fr",
-                  sm: "repeat(2,1fr)",
-                  md: "repeat(3,1fr)",
+                  sm: "repeat(2,minmax(0,1fr))",
+                  md: "repeat(3,minmax(0,1fr))",
                 },
                 gap: { xs: 2, md: 4 },
               }}
             >
-              <PatientInfoItem
-                icon={People}
-                label="Patient Name"
-                value={patientRecord.patientName}
-              />
-
-              <PatientInfoItem
-                icon={Cake}
-                label="Age"
-                value={patientRecord.age}
-              />
-
-              <PatientInfoItem
-                icon={People}
-                label="Gender"
-                value={patientRecord.gender}
-              />
-
-              <PatientInfoItem
-                icon={Phone}
-                label="Mobile Number"
-                value={
-                  patientRecord.patientMobile ||
-                  patientRecord.mobileNo
-                }
-              />
-
-              <PatientInfoItem
-                icon={Email}
-                label="Email Address"
-                value={patientRecord.emailId}
-              />
-
-              <PatientInfoItem
-                icon={Event}
-                label="Last Visit Date"
-                value={patientRecord.lastVisitDate}
-              />
-
-              <PatientInfoItem
-                icon={People}
-                label="Residential Address"
-                value={patientRecord.residentialAddress}
-              />
-
-              <PatientInfoItem
-                icon={People}
-                label="City"
-                value={patientRecord.city}
-              />
-
-              <PatientInfoItem
-                icon={People}
-                label="Blood Group"
-                value={patientRecord.bloodGroup}
-              />
+              {patientDetails.map((item) => (
+                <PatientInfoItem
+                  key={item.label}
+                  icon={item.icon}
+                  label={item.label}
+                  value={item.value}
+                />
+              ))}
             </Box>
           )}
 
@@ -390,79 +585,91 @@ export default function SinglePatient() {
           {selectedTab === 1 && (
             <Box>
               <Typography fontSize={18} fontWeight={600} mb={3}>
-                Medical Information
+                Clinical Examination
               </Typography>
 
-              <TableContainer
-                component={Paper}
-                elevation={0}
+              <Box
                 sx={{
-                  border: 1,
-                  borderColor: "divider",
-                  borderRadius: 2,
+                  display: "grid",
+                  gridTemplateColumns: {
+                    xs: "1fr",
+                    md: "repeat(2,minmax(0,1fr))",
+                  },
+                  gap: 2,
                 }}
               >
-                <Table>
-                  <TableHead>
-                    <TableRow
-                      sx={{ backgroundColor: "action.selected" }}
-                    >
-                      {[
-                        "Sr. No.",
-                        "Medical Information",
-                        "Details",
-                        "Date",
-                        "Remarks",
-                      ].map((heading) => (
-                        <TableCell
-                          key={heading}
-                          sx={{
-                            fontWeight: 700,
-                            color: "primary.main",
-                          }}
-                        >
-                          {heading}
-                        </TableCell>
-                      ))}
-                    </TableRow>
-                  </TableHead>
-
-                  <TableBody>
-                    <TableRow>
-                      <TableCell
-                        colSpan={5}
-                        align="center"
-                        sx={{
-                          py: 5,
-                          color: "text.secondary",
-                        }}
-                      >
-                        No medical information available for this patient.
-                      </TableCell>
-                    </TableRow>
-                  </TableBody>
-                </Table>
-              </TableContainer>
+                {medicalSections.map((section) => (
+                  <InfoSection
+                    key={section.title}
+                    title={section.title}
+                    fields={section.fields}
+                  />
+                ))}
+              </Box>
             </Box>
           )}
 
           {/* History */}
           {selectedTab === 2 && (
-            <Box>
-              <Typography fontSize={18} fontWeight={600} mb={3}>
-                Visit History
-              </Typography>
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: {
+                  xs: "1fr",
+                  md: "repeat(2,minmax(0,1fr))",
+                },
+                gap: 2,
+              }}
+            >
+              <Paper
+                variant="outlined"
+                sx={{
+                  p: 2.5,
+                  borderColor: "divider",
+                  borderRadius: 2,
+                }}
+              >
+                <Typography
+                  fontSize={16}
+                  fontWeight={700}
+                  color="primary.main"
+                  mb={2}
+                >
+                  Chief Complaints
+                </Typography>
 
-              <PatientInfoItem
-                icon={Event}
-                label="Last Visit Date"
-                value={patientRecord.lastVisitDate}
-              />
+                <Typography
+                  fontSize={14}
+                  sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
+                >
+                  {patientRecord.chiefComplaints || "No chief complaints recorded."}
+                </Typography>
+              </Paper>
 
-              <Typography color="text.secondary" fontSize={13} mt={3}>
-                Additional visit history is not available in the current
-                patient data.
-              </Typography>
+              <Paper
+                variant="outlined"
+                sx={{
+                  p: 2.5,
+                  borderColor: "divider",
+                  borderRadius: 2,
+                }}
+              >
+                <Typography
+                  fontSize={16}
+                  fontWeight={700}
+                  color="primary.main"
+                  mb={2}
+                >
+                  Patient History
+                </Typography>
+
+                <Typography
+                  fontSize={14}
+                  sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
+                >
+                  {patientRecord.history || "No patient history recorded."}
+                </Typography>
+              </Paper>
             </Box>
           )}
 
@@ -476,6 +683,7 @@ export default function SinglePatient() {
                   alignItems: "center",
                   mb: 3,
                   gap: 2,
+                  flexWrap: "wrap",
                 }}
               >
                 <Typography fontSize={18} fontWeight={600}>
@@ -514,8 +722,10 @@ export default function SinglePatient() {
                         gap: 2,
                       }}
                     >
-                      <Box>
-                        <Typography>{note.text}</Typography>
+                      <Box sx={{ minWidth: 0 }}>
+                        <Typography sx={{ whiteSpace: "pre-wrap" }}>
+                          {note.text}
+                        </Typography>
 
                         <Typography
                           variant="caption"

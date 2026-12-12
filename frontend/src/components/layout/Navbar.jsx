@@ -1,4 +1,3 @@
-
 import {
   AppBar,
   Box,
@@ -108,8 +107,7 @@ const Navbar = () => {
           {NAVIGATION_CONFIG.map((item) => {
             const Icon = item.icon;
 
-            const selected =
-              location.pathname === item.path;
+            const selected = location.pathname === item.path;
 
             return (
               <Button
@@ -133,9 +131,7 @@ const Navbar = () => {
                   borderRadius: 1.5,
                   color: "navbar.contrastText",
 
-                  bgcolor: selected
-                    ? "navbar.selected"
-                    : "transparent",
+                  bgcolor: selected ? "navbar.selected" : "transparent",
 
                   "&:hover": {
                     bgcolor: "navbar.hover",

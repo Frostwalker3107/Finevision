@@ -43,7 +43,7 @@ export const ROUTE_CONFIG = {
     path: "/reports",
     title: "Reports",
     icon: Assessment,
-    component: lazy(() => import("../pages/Sample/SamplePage")),
+    component: lazy(() => import("../pages/report/Reports")),
     showInNavigation: true,
     showInHeader: true,
   },
