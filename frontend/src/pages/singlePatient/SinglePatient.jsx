@@ -5,13 +5,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import {
   AccountCircle,
   ArrowBack,
-  Cake,
-  People,
-  Event,
   EditOutlined,
-  Add,
-  DeleteOutlined,
-  Close as CloseIcon,
 } from "@mui/icons-material";
 
 import {
@@ -20,238 +14,158 @@ import {
   Divider,
   IconButton,
   Paper,
-  Tab,
   Tabs,
+  Tab,
   Typography,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  TextField,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
 } from "@mui/material";
 
 import PatientRegistrationDialog from "../patient/components/PatientRegistrationDialog";
 import PatientService from "../patient/service/PatientService";
 
-const TABS = [
-  "Personal Information",
-  "Medical Information",
-  "History",
-  "Notes",
+import PersonalInformation from "../personalInformation/PersonalInformation";
+import MedicalInformation from "../medicalInformation/MedicalInformation";
+import History from "../history/History";
+import Notes from "../notes/Notes";
+import Forms from "../forms/Forms";
+
+const SECTIONS = [
+  {
+    label: "Personal Information",
+    path: "personal-info",
+    component: PersonalInformation,
+  },
+  {
+    label: "Medical Information",
+    path: "medical-info",
+    component: MedicalInformation,
+  },
+  {
+    label: "Forms",
+    path: "forms",
+    component: Forms,
+  },
+  {
+    label: "History",
+    path: "history",
+    component: History,
+  },
+  {
+    label: "Notes",
+    path: "notes",
+    component: Notes,
+  },
 ];
 
-const formatDate = (value) => {
-  if (!value) return "—";
+const PatientSummaryItem = ({ label, value }) => (
+  <Box
+    sx={{
+      minWidth: 110,
+      display: "flex",
+      flexDirection: "column",
+      gap: 0.5,
+    }}
+  >
+    <Typography
+      fontSize={12}
+      color="text.secondary"
+      fontWeight={500}
+      whiteSpace="nowrap"
+    >
+      {label}
+    </Typography>
 
-  const date = value instanceof Date ? value : new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return String(value);
-  }
-
-  return date.toLocaleDateString("en-GB");
-};
-
-const PatientInfoItem = ({ icon: Icon, label, value }) => (
-  <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-    <Icon sx={{ fontSize: 30, color: "primary.main" }} />
-
-    <Box sx={{ minWidth: 0 }}>
-      <Typography fontSize={12} color="text.secondary">
-        {label}
-      </Typography>
-
-      <Typography
-        fontSize={14}
-        fontWeight={600}
-        sx={{ overflowWrap: "anywhere" }}
-      >
-        {value || "—"}
-      </Typography>
-    </Box>
+    <Typography
+      fontSize={14}
+      fontWeight={600}
+      whiteSpace="nowrap"
+    >
+      {value || "—"}
+    </Typography>
   </Box>
 );
 
-const InfoSection = ({ title, fields }) => (
-  <Paper
-    variant="outlined"
-    sx={{
-      borderColor: "divider",
-      borderRadius: 2,
-      overflow: "hidden",
-      height: "100%",
-    }}
-  >
-    <Box
-      sx={{
-        px: 2,
-        py: 1.5,
-        backgroundColor: "action.selected",
-      }}
-    >
-      <Typography fontWeight={700} color="primary.main">
-        {title}
-      </Typography>
-    </Box>
-
-    <Divider />
-
-    <TableContainer>
-      <Table size="small">
-        <TableBody>
-          {fields.map((field) => (
-            <TableRow key={field.label}>
-              <TableCell
-                sx={{
-                  width: "45%",
-                  fontWeight: 600,
-                  color: "text.secondary",
-                  borderColor: "divider",
-                }}
-              >
-                {field.label}
-              </TableCell>
-
-              <TableCell
-                sx={{
-                  borderColor: "divider",
-                  overflowWrap: "anywhere",
-                }}
-              >
-                {field.value || "—"}
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </TableContainer>
-  </Paper>
-);
-
 export default function SinglePatient() {
-  const { srNo } = useParams();
+  const { srNo, section } = useParams();
   const navigate = useNavigate();
 
   const [patientRecord, setPatientRecord] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [pageError, setPageError] = useState("");
-
-  const [selectedTab, setSelectedTab] = useState(0);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
 
-  const [notes, setNotes] = useState([]);
-  const [noteDialogOpen, setNoteDialogOpen] = useState(false);
-  const [noteText, setNoteText] = useState("");
-  const [selectedNote, setSelectedNote] = useState(null);
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const activeSectionIndex = SECTIONS.findIndex(
+    (item) => item.path === section
+  );
 
-  // Fetch selected patient
+  const selectedTab = activeSectionIndex >= 0 ? activeSectionIndex : 0;
+
+  const ActiveSectionComponent = SECTIONS[selectedTab].component;
+
   useEffect(() => {
-    let active = true;
+    if (activeSectionIndex === -1) {
+      navigate(`/patients/${srNo}/personal-info`, { replace: true });
+    }
+  }, [activeSectionIndex, navigate, srNo]);
 
+  useEffect(() => {
     const fetchPatient = async () => {
       try {
         setLoading(true);
-        setPageError("");
 
-        const result = await PatientService.getPatientById(srNo);
+        const response = await PatientService.getPatientById(srNo);
 
-        if (!result?.success || !result.data) {
-          throw new Error(result?.message || "Patient not found.");
-        }
-
-        if (active) {
-          setPatientRecord(result.data);
+        if (response?.success) {
+          setPatientRecord(response.data);
+        } else {
+          setPatientRecord(null);
         }
       } catch (error) {
-        console.error("Unable to fetch patient:", error);
-
-        if (active) {
-          setPatientRecord(null);
-          setPageError(
-            error?.message || "Unable to load patient details."
-          );
-        }
+        console.error("Error fetching patient:", error);
+        setPatientRecord(null);
       } finally {
-        if (active) {
-          setLoading(false);
-        }
+        setLoading(false);
       }
     };
 
     fetchPatient();
-
-    return () => {
-      active = false;
-    };
   }, [srNo]);
 
-  // Update patient
+  const handleTabChange = (event, newValue) => {
+    const selectedSection = SECTIONS[newValue];
+
+    navigate(`/patients/${srNo}/${selectedSection.path}`);
+  };
+
   const handleUpdatePatient = async (payload) => {
-    const result = await PatientService.updatePatient(srNo, payload);
+    try {
+      const response = await PatientService.updatePatient(srNo, payload);
 
-    if (!result?.success || !result.data) {
-      throw new Error(
-        result?.message || "Unable to update patient."
-      );
+      if (response?.success) {
+        setPatientRecord(response.data);
+        setEditDialogOpen(false);
+      }
+    } catch (error) {
+      console.error("Error updating patient:", error);
     }
-
-    setPatientRecord(result.data);
-    setEditDialogOpen(false);
-
-    return result;
-  };
-
-  // Save note
-  const handleSaveNote = () => {
-    const trimmed = noteText.trim();
-
-    if (!trimmed) return;
-
-    setNotes((previous) => [
-      ...previous,
-      {
-        id: Date.now(),
-        text: trimmed,
-        createdAt: new Date().toLocaleString(),
-      },
-    ]);
-
-    setNoteText("");
-    setNoteDialogOpen(false);
-  };
-
-  // Delete note
-  const handleDeleteNote = () => {
-    setNotes((previous) =>
-      previous.filter((note) => note.id !== selectedNote)
-    );
-
-    setSelectedNote(null);
-    setDeleteDialogOpen(false);
   };
 
   if (loading) {
-    return <Box sx={{ p: 4 }}>Loading patient...</Box>;
+    return (
+      <Box sx={{ p: 2 }}>
+        <Typography>Loading patient details...</Typography>
+      </Box>
+    );
   }
 
   if (!patientRecord) {
     return (
-      <Box sx={{ p: 4 }}>
-        <Typography variant="h6">
-          {pageError || "Patient not found"}
+      <Box sx={{ p: 2 }}>
+        <Typography fontWeight={600} mb={2}>
+          Patient not found.
         </Typography>
 
         <Button
           startIcon={<ArrowBack />}
           onClick={() => navigate("/patients")}
-          sx={{ mt: 2 }}
         >
           Back to Patients
         </Button>
@@ -259,265 +173,122 @@ export default function SinglePatient() {
     );
   }
 
-  const patientDetails = [
-    {
-      icon: People,
-      label: "Patient Name",
-      value: patientRecord.patientName,
-    },
-    {
-      icon: Cake,
-      label: "Age",
-      value: patientRecord.age,
-    },
-    {
-      icon: People,
-      label: "Gender",
-      value: patientRecord.gender,
-    },
-    {
-      icon: Event,
-      label: "Registration Date",
-      value: formatDate(patientRecord.registrationDate),
-    },
-    {
-      icon: People,
-      label: "Occupation",
-      value: patientRecord.occupation,
-    },
-    {
-      icon: People,
-      label: "Patient ID",
-      value: patientRecord.patientId || patientRecord.srNo,
-    },
-  ];
-
-  const medicalSections = [
-    {
-      title: "Vision",
-      fields: [
-        {
-          label: "Unaided Right Eye",
-          value: patientRecord.unaidedRight,
-        },
-        {
-          label: "Unaided Left Eye",
-          value: patientRecord.unaidedLeft,
-        },
-        {
-          label: "Aided Right Eye",
-          value: patientRecord.aidedRight,
-        },
-        {
-          label: "Aided Left Eye",
-          value: patientRecord.aidedLeft,
-        },
-        {
-          label: "Pinhole Right Eye",
-          value: patientRecord.pinholeRight,
-        },
-        {
-          label: "Pinhole Left Eye",
-          value: patientRecord.pinholeLeft,
-        },
-      ],
-    },
-    {
-      title: "Previous Glass Prescription",
-      fields: [
-        {
-          label: "Distance Right Eye",
-          value: patientRecord.previousDistanceRight,
-        },
-        {
-          label: "Distance Left Eye",
-          value: patientRecord.previousDistanceLeft,
-        },
-        {
-          label: "Near Right Eye",
-          value: patientRecord.previousNearRight,
-        },
-        {
-          label: "Near Left Eye",
-          value: patientRecord.previousNearLeft,
-        },
-        {
-          label: "Type of Glass",
-          value: patientRecord.typeOfGlass,
-        },
-      ],
-    },
-    {
-      title: "Cover Test",
-      fields: [
-        {
-          label: "Distance",
-          value: patientRecord.coverTestDistance,
-        },
-        {
-          label: "Near",
-          value: patientRecord.coverTestNear,
-        },
-      ],
-    },
-    {
-      title: "AR Reading",
-      fields: [
-        {
-          label: "Right Eye",
-          value: patientRecord.arRightEye,
-        },
-        {
-          label: "Left Eye",
-          value: patientRecord.arLeftEye,
-        },
-        {
-          label: "IPD",
-          value: patientRecord.ipd,
-        },
-      ],
-    },
-    {
-      title: "Keratometry",
-      fields: [
-        {
-          label: "K1 Right Eye",
-          value: patientRecord.keratometryK1Right,
-        },
-        {
-          label: "K1 Left Eye",
-          value: patientRecord.keratometryK1Left,
-        },
-        {
-          label: "K2 Right Eye",
-          value: patientRecord.keratometryK2Right,
-        },
-        {
-          label: "K2 Left Eye",
-          value: patientRecord.keratometryK2Left,
-        },
-      ],
-    },
-    {
-      title: "Slit Lamp Examination",
-      fields: [
-        {
-          label: "Right Eye",
-          value: patientRecord.slitLampRightEye,
-        },
-        {
-          label: "Left Eye",
-          value: patientRecord.slitLampLeftEye,
-        },
-      ],
-    },
-    {
-      title: "Subjective Refraction",
-      fields: [
-        {
-          label: "Distance Right Eye",
-          value: patientRecord.subjectiveDistanceRight,
-        },
-        {
-          label: "Distance Left Eye",
-          value: patientRecord.subjectiveDistanceLeft,
-        },
-        {
-          label: "Near Right Eye",
-          value: patientRecord.subjectiveNearRight,
-        },
-        {
-          label: "Near Left Eye",
-          value: patientRecord.subjectiveNearLeft,
-        },
-      ],
-    },
-  ];
-
   return (
     <Box
       sx={{
-        display: "flex",
-        flexDirection: "column",
-        gap: 2,
-        p: { xs: 2, sm: 3, md: 4 },
+        p: 0,
+        m: 0,
         width: "100%",
-        minWidth: 0,
+        maxWidth: "100%",
       }}
     >
-      {/* Back Button */}
-      <Box>
-        <Button
-          startIcon={<ArrowBack />}
-          onClick={() => navigate("/patients")}
-          sx={{
-            color: "primary.main",
-            textTransform: "none",
-          }}
-        >
-          Back to Patients
-        </Button>
-      </Box>
-
       <Paper
-        elevation={0}
+        variant="outlined"
         sx={{
-          border: 1,
-          borderColor: "divider",
           borderRadius: 2,
           overflow: "hidden",
+          boxShadow: "none",
         }}
       >
         {/* Patient Header */}
         <Box
           sx={{
+            px: 2,
+            py: 2,
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            p: 3,
             gap: 2,
             flexWrap: "wrap",
           }}
         >
+          {/* Back Button, Profile and Patient Information */}
           <Box
             sx={{
               display: "flex",
               alignItems: "center",
-              gap: 2,
+              gap: 1,
               minWidth: 0,
+              flex: "1 1 auto",
+              flexWrap: "wrap",
             }}
           >
+            {/* Back to Patients */}
+            <IconButton
+              size="small"
+              color="inherit"
+              onClick={() => navigate("/patients")}
+              aria-label="Back to patients"
+              sx={{
+                flexShrink: 0,
+                mr: 0.5,
+              }}
+            >
+              <ArrowBack />
+            </IconButton>
+
+            {/* Patient Profile */}
             <AccountCircle
               sx={{
-                fontSize: 60,
+                fontSize: 64,
                 color: "primary.main",
                 flexShrink: 0,
               }}
             />
 
-            <Box>
-              <Typography
-                fontSize={27}
-                fontWeight={700}
-                color="primary.main"
-              >
+            {/* Patient Name and ID */}
+            <Box
+              sx={{
+                minWidth: 130,
+                mr: 2,
+              }}
+            >
+              <Typography fontSize={16} fontWeight={500}>
                 {patientRecord.patientName}
               </Typography>
 
-              <Typography fontSize={13} color="text.secondary">
+              <Typography fontSize={14} color="text.secondary">
                 Patient ID: {patientRecord.patientId || patientRecord.srNo}
               </Typography>
             </Box>
+
+            {/* Patient Summary Details */}
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: { xs: 2, md: 3 },
+                flexWrap: "wrap",
+                ml: { xs: 0, md: 1 },
+              }}
+            >
+              <PatientSummaryItem
+                label="Total Visits"
+                value={patientRecord.totalVisits}
+              />
+
+              <PatientSummaryItem
+                label="Last Visit Date"
+                value={patientRecord.lastVisitDate}
+              />
+
+              <PatientSummaryItem
+                label="Next Appointment"
+                value={patientRecord.nextAppointmentDate}
+              />
+            </Box>
           </Box>
 
+          {/* Edit Patient */}
           <Button
             variant="outlined"
+            size="small"
             startIcon={<EditOutlined />}
             onClick={() => setEditDialogOpen(true)}
             sx={{
-              color: "primary.main",
-              borderColor: "primary.main",
               textTransform: "none",
+              flexShrink: 0,
+              ml: "auto",
             }}
           >
             Edit Patient
@@ -526,318 +297,48 @@ export default function SinglePatient() {
 
         <Divider />
 
-        {/* Patient Tabs */}
+        {/* Patient Sections */}
         <Tabs
           value={selectedTab}
-          onChange={(_, value) => setSelectedTab(value)}
+          onChange={handleTabChange}
           variant="scrollable"
           scrollButtons="auto"
+          allowScrollButtonsMobile
           sx={{
-            px: 2,
+            px: 1,
+            minHeight: 48,
             "& .MuiTab-root": {
+              minHeight: 48,
               textTransform: "none",
-              fontSize: 15,
-              color: "primary.main",
-              minHeight: 55,
-            },
-            "& .Mui-selected": {
-              color: "primary.main",
-            },
-            "& .MuiTabs-indicator": {
-              backgroundColor: "primary.main",
-              height: 3,
+              fontWeight: 600,
+              fontSize: 14,
+              px: 2,
             },
           }}
         >
-          {TABS.map((tab) => (
-            <Tab key={tab} label={tab} />
+          {SECTIONS.map((item) => (
+            <Tab
+              key={item.path}
+              label={item.label}
+            />
           ))}
         </Tabs>
 
         <Divider />
 
-        <Box sx={{ p: { xs: 2, md: 4 } }}>
-          {/* Personal Information */}
-          {selectedTab === 0 && (
-            <Box
-              sx={{
-                display: "grid",
-                gridTemplateColumns: {
-                  xs: "1fr",
-                  sm: "repeat(2,minmax(0,1fr))",
-                  md: "repeat(3,minmax(0,1fr))",
-                },
-                gap: { xs: 2, md: 4 },
-              }}
-            >
-              {patientDetails.map((item) => (
-                <PatientInfoItem
-                  key={item.label}
-                  icon={item.icon}
-                  label={item.label}
-                  value={item.value}
-                />
-              ))}
-            </Box>
-          )}
-
-          {/* Medical Information */}
-          {selectedTab === 1 && (
-            <Box>
-              <Typography fontSize={18} fontWeight={600} mb={3}>
-                Clinical Examination
-              </Typography>
-
-              <Box
-                sx={{
-                  display: "grid",
-                  gridTemplateColumns: {
-                    xs: "1fr",
-                    md: "repeat(2,minmax(0,1fr))",
-                  },
-                  gap: 2,
-                }}
-              >
-                {medicalSections.map((section) => (
-                  <InfoSection
-                    key={section.title}
-                    title={section.title}
-                    fields={section.fields}
-                  />
-                ))}
-              </Box>
-            </Box>
-          )}
-
-          {/* History */}
-          {selectedTab === 2 && (
-            <Box
-              sx={{
-                display: "grid",
-                gridTemplateColumns: {
-                  xs: "1fr",
-                  md: "repeat(2,minmax(0,1fr))",
-                },
-                gap: 2,
-              }}
-            >
-              <Paper
-                variant="outlined"
-                sx={{
-                  p: 2.5,
-                  borderColor: "divider",
-                  borderRadius: 2,
-                }}
-              >
-                <Typography
-                  fontSize={16}
-                  fontWeight={700}
-                  color="primary.main"
-                  mb={2}
-                >
-                  Chief Complaints
-                </Typography>
-
-                <Typography
-                  fontSize={14}
-                  sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
-                >
-                  {patientRecord.chiefComplaints || "No chief complaints recorded."}
-                </Typography>
-              </Paper>
-
-              <Paper
-                variant="outlined"
-                sx={{
-                  p: 2.5,
-                  borderColor: "divider",
-                  borderRadius: 2,
-                }}
-              >
-                <Typography
-                  fontSize={16}
-                  fontWeight={700}
-                  color="primary.main"
-                  mb={2}
-                >
-                  Patient History
-                </Typography>
-
-                <Typography
-                  fontSize={14}
-                  sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
-                >
-                  {patientRecord.history || "No patient history recorded."}
-                </Typography>
-              </Paper>
-            </Box>
-          )}
-
-          {/* Notes */}
-          {selectedTab === 3 && (
-            <Box>
-              <Box
-                sx={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  mb: 3,
-                  gap: 2,
-                  flexWrap: "wrap",
-                }}
-              >
-                <Typography fontSize={18} fontWeight={600}>
-                  Patient Notes
-                </Typography>
-
-                <Button
-                  variant="contained"
-                  startIcon={<Add />}
-                  onClick={() => setNoteDialogOpen(true)}
-                >
-                  Add Note
-                </Button>
-              </Box>
-
-              {notes.length === 0 ? (
-                <Typography color="text.secondary">
-                  No notes added for this patient.
-                </Typography>
-              ) : (
-                notes.map((note) => (
-                  <Paper
-                    key={note.id}
-                    variant="outlined"
-                    sx={{
-                      p: 2,
-                      mb: 1.5,
-                      borderColor: "divider",
-                      bgcolor: "background.paper",
-                    }}
-                  >
-                    <Box
-                      sx={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        gap: 2,
-                      }}
-                    >
-                      <Box sx={{ minWidth: 0 }}>
-                        <Typography sx={{ whiteSpace: "pre-wrap" }}>
-                          {note.text}
-                        </Typography>
-
-                        <Typography
-                          variant="caption"
-                          color="text.secondary"
-                        >
-                          {note.createdAt}
-                        </Typography>
-                      </Box>
-
-                      <IconButton
-                        color="error"
-                        onClick={() => {
-                          setSelectedNote(note.id);
-                          setDeleteDialogOpen(true);
-                        }}
-                      >
-                        <DeleteOutlined />
-                      </IconButton>
-                    </Box>
-                  </Paper>
-                ))
-              )}
-            </Box>
-          )}
+        {/* Selected Section Content */}
+        <Box sx={{ p: { xs: 1.5, sm: 2, md: 2.5 } }}>
+          <ActiveSectionComponent patientRecord={patientRecord} />
         </Box>
       </Paper>
 
       {/* Edit Patient Dialog */}
       <PatientRegistrationDialog
         open={editDialogOpen}
-        mode="edit"
-        patient={patientRecord}
         onClose={() => setEditDialogOpen(false)}
+        patient={patientRecord}
         onSave={handleUpdatePatient}
       />
-
-      {/* Add Note Dialog */}
-      <Dialog
-        open={noteDialogOpen}
-        onClose={() => setNoteDialogOpen(false)}
-        fullWidth
-        maxWidth="sm"
-      >
-        <DialogTitle
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-          }}
-        >
-          Add Patient Note
-
-          <IconButton onClick={() => setNoteDialogOpen(false)}>
-            <CloseIcon />
-          </IconButton>
-        </DialogTitle>
-
-        <DialogContent>
-          <TextField
-            autoFocus
-            fullWidth
-            multiline
-            minRows={4}
-            label="Note"
-            value={noteText}
-            onChange={(event) => setNoteText(event.target.value)}
-            sx={{ mt: 1 }}
-          />
-        </DialogContent>
-
-        <DialogActions>
-          <Button onClick={() => setNoteDialogOpen(false)}>
-            Cancel
-          </Button>
-
-          <Button
-            variant="contained"
-            onClick={handleSaveNote}
-            disabled={!noteText.trim()}
-          >
-            Save Note
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Delete Note Dialog */}
-      <Dialog
-        open={deleteDialogOpen}
-        onClose={() => setDeleteDialogOpen(false)}
-      >
-        <DialogTitle>Delete Note</DialogTitle>
-
-        <DialogContent>
-          <Typography>
-            Are you sure you want to delete this note?
-          </Typography>
-        </DialogContent>
-
-        <DialogActions>
-          <Button onClick={() => setDeleteDialogOpen(false)}>
-            Cancel
-          </Button>
-
-          <Button
-            color="error"
-            variant="contained"
-            onClick={handleDeleteNote}
-          >
-            Delete
-          </Button>
-        </DialogActions>
-      </Dialog>
     </Box>
   );
 }

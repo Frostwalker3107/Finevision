@@ -1,4 +1,3 @@
-
 export const patientData = [
   {
     // Patient 1
@@ -265,3 +264,56 @@ export const patientData = [
     subjectiveNearLeft: "",
   },
 ];
+
+// Default patient JSON used by registration and patient services.
+// Keep this template aligned with the patient record structure above.
+export const INITIAL_PATIENT = {
+  patientId: "",
+  patientName: "",
+  registrationDate: null,
+  age: "",
+  gender: "",
+  occupation: "",
+  chiefComplaints: "",
+  history: "",
+
+  // Vision
+  unaidedRight: "",
+  unaidedLeft: "",
+  aidedRight: "",
+  aidedLeft: "",
+  pinholeRight: "",
+  pinholeLeft: "",
+
+  // Previous Glass Prescription
+  previousDistanceRight: "",
+  previousDistanceLeft: "",
+  previousNearRight: "",
+  previousNearLeft: "",
+  typeOfGlass: "",
+
+  // Cover Test
+  coverTestDistance: "",
+  coverTestNear: "",
+
+  // AR Reading
+  arRightEye: "",
+  arLeftEye: "",
+  ipd: "",
+
+  // Keratometry
+  keratometryK1Right: "",
+  keratometryK1Left: "",
+  keratometryK2Right: "",
+  keratometryK2Left: "",
+
+  // Slit Lamp Examination
+  slitLampRightEye: "",
+  slitLampLeftEye: "",
+
+  // Subjective Refraction
+  subjectiveDistanceRight: "",
+  subjectiveDistanceLeft: "",
+  subjectiveNearRight: "",
+  subjectiveNearLeft: "",
+};

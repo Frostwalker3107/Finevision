@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import {
   Autocomplete,
@@ -7,12 +6,14 @@ import {
   Dialog,
   DialogActions,
   DialogContent,
-  DialogTitle,
   Divider,
+  IconButton,
   MenuItem,
   TextField,
   Typography,
 } from "@mui/material";
+
+import CloseIcon from "@mui/icons-material/Close";
 
 const PRESCRIPTION_FIELDS = [
   { key: "sphere", label: "Sphere (DS)" },
@@ -189,8 +190,7 @@ const CreateOrderDialog = ({
       setErrors((previous) => ({
         ...previous,
         submit:
-          error?.message ||
-          `Unable to ${isEdit ? "update" : "create"} order.`,
+          error?.message || `Unable to ${isEdit ? "update" : "create"} order.`,
       }));
     } finally {
       setSaving(false);
@@ -199,11 +199,7 @@ const CreateOrderDialog = ({
 
   const renderEyeFields = (eye, title) => (
     <Box sx={{ mb: 3 }}>
-      <Typography
-        fontWeight={700}
-        color="primary.main"
-        sx={{ mb: 1.5 }}
-      >
+      <Typography fontWeight={700} color="primary.main" sx={{ mb: 1.5 }}>
         {title}
       </Typography>
 
@@ -227,19 +223,12 @@ const CreateOrderDialog = ({
             label={field.label}
             value={form.prescription[eye][field.key] ?? ""}
             onChange={(event) =>
-              handlePrescriptionChange(
-                eye,
-                field.key,
-                event.target.value
-              )
+              handlePrescriptionChange(eye, field.key, event.target.value)
             }
           >
             {field.key === "lensType" &&
               LENS_TYPE_OPTIONS.map((option) => (
-                <MenuItem
-                  key={option.value}
-                  value={option.value}
-                >
+                <MenuItem key={option.value} value={option.value}>
                   {option.label}
                 </MenuItem>
               ))}
@@ -257,16 +246,45 @@ const CreateOrderDialog = ({
       maxWidth="lg"
       scroll="paper"
     >
-      <DialogTitle sx={{ fontWeight: 700, color: "primary.main" }}>
-        {isEdit ? "Edit Order" : "Create New Order"}
-      </DialogTitle>
+      <DialogContent sx={{ pt: 1.5 }}>
+        {/* Order Details Heading and Close Button */}
+        <Box
+          sx={{
+            position: "relative",
+            display: "flex",
+            alignItems: "center",
+            py: 0.5,
+            mb: 1,
+          }}
+        >
+          <Typography
+            sx={{
+              fontWeight: 800,
+              fontSize: 18,
+              color: "primary.main",
+              letterSpacing: 0.5,
+              lineHeight: 1.4,
+            }}
+          >
+            ORDER DETAILS
+          </Typography>
 
-      <Divider />
+          <IconButton
+            onClick={onClose}
+            disabled={saving}
+            aria-label="Close order dialog"
+            size="small"
+            sx={{
+              position: "absolute",
+              right: 0,
+              color: "text.secondary",
+            }}
+          >
+            <CloseIcon />
+          </IconButton>
+        </Box>
 
-      <DialogContent>
-        <Typography fontWeight={700} sx={{ mb: 2, mt: 1 }}>
-          Order Details
-        </Typography>
+        <Divider sx={{ mb: 2 }} />
 
         <Box
           sx={{
@@ -282,12 +300,8 @@ const CreateOrderDialog = ({
             freeSolo
             options={patientOptions}
             value={form.patientName}
-            onChange={(_, value) =>
-              handleChange("patientName", value || "")
-            }
-            onInputChange={(_, value) =>
-              handleChange("patientName", value)
-            }
+            onChange={(_, value) => handleChange("patientName", value || "")}
+            onInputChange={(_, value) => handleChange("patientName", value)}
             renderInput={(params) => (
               <TextField
                 {...params}
@@ -306,9 +320,7 @@ const CreateOrderDialog = ({
             size="small"
             required
             value={form.orderDate}
-            onChange={(event) =>
-              handleChange("orderDate", event.target.value)
-            }
+            onChange={(event) => handleChange("orderDate", event.target.value)}
             InputLabelProps={{ shrink: true }}
             error={Boolean(errors.orderDate)}
             helperText={errors.orderDate}
@@ -320,15 +332,10 @@ const CreateOrderDialog = ({
             size="small"
             required
             value={form.lensType}
-            onChange={(event) =>
-              handleChange("lensType", event.target.value)
-            }
+            onChange={(event) => handleChange("lensType", event.target.value)}
           >
             {LENS_TYPE_OPTIONS.map((option) => (
-              <MenuItem
-                key={option.value}
-                value={option.value}
-              >
+              <MenuItem key={option.value} value={option.value}>
                 {option.label}
               </MenuItem>
             ))}
@@ -340,9 +347,7 @@ const CreateOrderDialog = ({
             size="small"
             required
             value={form.quantity}
-            onChange={(event) =>
-              handleChange("quantity", event.target.value)
-            }
+            onChange={(event) => handleChange("quantity", event.target.value)}
             inputProps={{ min: 1, step: 1 }}
             error={Boolean(errors.quantity)}
             helperText={errors.quantity}
@@ -354,9 +359,7 @@ const CreateOrderDialog = ({
             size="small"
             required
             value={form.price}
-            onChange={(event) =>
-              handleChange("price", event.target.value)
-            }
+            onChange={(event) => handleChange("price", event.target.value)}
             inputProps={{ min: 0, step: "0.01" }}
             error={Boolean(errors.price)}
             helperText={errors.price || "Enter amount in INR"}
@@ -389,11 +392,7 @@ const CreateOrderDialog = ({
           Cancel
         </Button>
 
-        <Button
-          variant="contained"
-          onClick={handleSubmit}
-          disabled={saving}
-        >
+        <Button variant="contained" onClick={handleSubmit} disabled={saving}>
           {saving
             ? isEdit
               ? "Updating..."

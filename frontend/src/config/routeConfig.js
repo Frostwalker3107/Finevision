@@ -1,10 +1,6 @@
 import { lazy } from "react";
 
-import {
-  People,
-  Assessment,
-  Settings,
-} from "@mui/icons-material";
+import { People, Assessment, Settings } from "@mui/icons-material";
 import { LuGlasses } from "react-icons/lu";
 
 export const ROUTE_CONFIG = {
@@ -59,14 +55,14 @@ export const ROUTE_CONFIG = {
   },
 
   singleOrder: {
-  id: "singleOrder",
-  path: "/orders/:srNo",
-  title: "Order Details",
-  icon: LuGlasses,
-  component: lazy(() => import("../pages/singleOrder/SingleOrder")),
-  showInNavigation: false,
-  showInHeader: true,
-},
+    id: "singleOrder",
+    path: "/orders/:srNo",
+    title: "Order Details",
+    icon: LuGlasses,
+    component: lazy(() => import("../pages/singleOrder/SingleOrder")),
+    showInNavigation: false,
+    showInHeader: true,
+  },
 
   settings: {
     id: "settings",

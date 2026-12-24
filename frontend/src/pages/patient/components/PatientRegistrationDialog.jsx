@@ -6,7 +6,6 @@ import {
   Dialog,
   DialogActions,
   DialogContent,
-  DialogTitle,
   Divider,
   IconButton,
   Paper,
@@ -34,10 +33,9 @@ import { APP_CONFIG } from "../../../config/appConfig";
 
 import AppLogo from "../../../assets/eye-transparent-background.svg";
 
-import {
-  INITIAL_REGISTRATION,
-  REQUIRED_REGISTRATION_FIELDS,
-} from "../constants/PatientConstants";
+import { INITIAL_PATIENT } from "../../../data/PatientData";
+
+import { REQUIRED_REGISTRATION_FIELDS } from "../constants/PatientConstants";
 
 // Parse supported patient date formats
 const parsePatientDate = (value) => {
@@ -72,11 +70,11 @@ const formatPatientDate = (value) => {
 // Get initial form values
 const getInitialValues = (patient) => {
   if (!patient) {
-    return { ...INITIAL_REGISTRATION };
+    return { ...INITIAL_PATIENT };
   }
 
   return {
-    ...INITIAL_REGISTRATION,
+    ...INITIAL_PATIENT,
     ...patient,
     patientId: patient.patientId || patient.srNo || "",
     registrationDate: parsePatientDate(patient.registrationDate),
@@ -440,27 +438,12 @@ export default function PatientRegistrationDialog({
           },
         }}
       >
-        <DialogTitle
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            py: 1.5,
-            color: theme.palette.primary.main,
-          }}
-        >
-          <Typography fontWeight={800} fontSize={18}>
-            {mode === "edit" ? "EDIT PATIENT RECORD" : "NEW PATIENT RECORD"}
-          </Typography>
-
-          <IconButton onClick={onClose} disabled={saving}>
-            <CloseIcon />
-          </IconButton>
-        </DialogTitle>
-
         <DialogContent
           dividers
-          sx={{ backgroundColor: theme.palette.background.default }}
+          sx={{
+            backgroundColor: theme.palette.background.default,
+            p: { xs: 1, sm: 1.5 },
+          }}
         >
           <Paper
             elevation={0}
@@ -472,129 +455,43 @@ export default function PatientRegistrationDialog({
               boxSizing: "border-box",
             }}
           >
-            {/* Record Sheet Header */}
+            {/* Record Sheet Title and Close Button */}
             <Box
               sx={{
-                display: "grid",
-                gridTemplateColumns: {
-                  xs: "1fr",
-                  sm: "1fr 1fr",
-                },
-                gap: 2,
-                alignItems: "stretch",
-                minHeight: 110,
-                pb: 1.5,
+                position: "relative",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                py: 0.5,
               }}
             >
-              {/* Left: FineVision Logo and Branding */}
-              <Box
+              <Typography
+                textAlign="center"
                 sx={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "flex-start",
-                  justifyContent: "center",
+                  py: 0.7,
+                  fontSize: 18,
+                  fontWeight: 900,
+                  letterSpacing: 5,
+                  color: theme.palette.primary.main,
                 }}
               >
-                <Box
-                  component="img"
-                  src={AppLogo}
-                  alt={`${APP_CONFIG.app.name} Logo`}
-                  sx={{
-                    width: 100,
-                    height: 65,
-                    objectFit: "contain",
-                    objectPosition: "left center",
-                  }}
-                />
+                RECORD SHEET
+              </Typography>
 
-                <Typography
-                  sx={{
-                    fontSize: 20,
-                    fontWeight: 900,
-                    letterSpacing: 5,
-                    lineHeight: 1,
-                    color: theme.palette.primary.main,
-                  }}
-                >
-                  FINEVISION
-                </Typography>
-
-                <Typography
-                  sx={{
-                    fontSize: 9,
-                    fontWeight: 600,
-                    color: theme.palette.text.secondary,
-                    lineHeight: 1.2,
-                  }}
-                >
-                  OPTOMETRY AND CONTACT LENS CLINIC
-                </Typography>
-              </Box>
-
-              {/* Right: ID and Doctor Details */}
-              <Box
+              <IconButton
+                onClick={onClose}
+                disabled={saving}
+                aria-label="Close patient registration"
+                size="small"
                 sx={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: { xs: "flex-start", sm: "flex-end" },
-                  justifyContent: "space-between",
-                  minHeight: 110,
+                  position: "absolute",
+                  right: 0,
+                  color: theme.palette.text.secondary,
                 }}
               >
-                <Box sx={{ width: { xs: "100%", sm: 230 } }}>
-                  <Field
-                    label="ID No."
-                    value={values.patientId}
-                    onChange={(value) => change("patientId", value)}
-                  />
-                </Box>
-
-                {/* Doctor details at bottom right */}
-                <Box sx={{ textAlign: "right", mt: 2 }}>
-                  <Typography
-                    sx={{
-                      fontSize: 13,
-                      fontWeight: 700,
-                      color: theme.palette.text.primary,
-                      lineHeight: 1.3,
-                    }}
-                  >
-                    Mrs. Nivedita Dabir
-                  </Typography>
-
-                  <Typography
-                    sx={{
-                      fontSize: 12,
-                      fontWeight: 600,
-                      color: theme.palette.text.primary,
-                      lineHeight: 1.3,
-                    }}
-                  >
-                    M. Optom
-                  </Typography>
-                </Box>
-              </Box>
+                <CloseIcon />
+              </IconButton>
             </Box>
-
-            <Divider
-              sx={{
-                borderColor: theme.palette.primary.main,
-                borderBottomWidth: 2,
-              }}
-            />
-
-            <Typography
-              textAlign="center"
-              sx={{
-                py: 1.2,
-                fontSize: 18,
-                fontWeight: 900,
-                letterSpacing: 5,
-                color: theme.palette.primary.main,
-              }}
-            >
-              RECORD SHEET
-            </Typography>
 
             <Divider sx={{ mb: 2 }} />
 

@@ -1,4 +1,3 @@
-
 import React, { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -24,13 +23,19 @@ const OrdersTable = ({ orders = [] }) => {
         minSize: 100,
       },
       {
+        accessorKey: "quantity",
+        header: "Quantity",
+        size: 150,
+        minSize: 100,
+      },
+      {
         accessorKey: "orderDate",
         header: "OrderDate",
         size: 200,
         minSize: 100,
       },
     ],
-    []
+    [],
   );
 
   const table = useMaterialReactTable({

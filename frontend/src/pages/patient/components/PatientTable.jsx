@@ -87,6 +87,9 @@ const PatientTable = ({ patients = [] }) => {
     enableColumnActions: true,
 
     initialState: {
+      columnVisibility: {
+        patientId: false,
+      },
       pagination: {
         pageIndex: 0,
         pageSize: 10,

@@ -1,11 +1,12 @@
-
-import { patientData } from "../../../data/PatientData";
-import { INITIAL_REGISTRATION } from "../constants/PatientConstants";
+import {
+  patientData,
+  INITIAL_PATIENT,
+} from "../../../data/PatientData";
 
 export const response = {
   success: true,
   message: "Patients data fetched",
-  data: [...patientData],
+  data: patientData.map((patient) => ({ ...patient })),
 };
 
 const PatientService = {
@@ -46,7 +47,7 @@ const PatientService = {
       ) + 1;
 
     const newPatient = {
-      ...INITIAL_REGISTRATION,
+      ...INITIAL_PATIENT,
       ...patientPayload,
       srNo: String(nextSrNo),
       patientId: patientPayload.patientId || String(nextSrNo),
@@ -77,7 +78,7 @@ const PatientService = {
     const existingPatient = response.data[patientIndex];
 
     const updatedPatient = {
-      ...INITIAL_REGISTRATION,
+      ...INITIAL_PATIENT,
       ...existingPatient,
       ...patientPayload,
       srNo: existingPatient.srNo,

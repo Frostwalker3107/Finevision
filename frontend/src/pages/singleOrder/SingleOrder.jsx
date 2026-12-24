@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -8,6 +9,7 @@ import {
   Box,
   Button,
   Divider,
+  IconButton,
   Paper,
   Table,
   TableBody,
@@ -184,18 +186,6 @@ const SingleOrder = () => {
         minWidth: 0,
       }}
     >
-      <Button
-        startIcon={<ArrowBack />}
-        onClick={() => navigate("/orders")}
-        sx={{
-          color: "primary.main",
-          textTransform: "none",
-          alignSelf: "flex-start",
-        }}
-      >
-        Back to Orders
-      </Button>
-
       <Paper
         elevation={0}
         sx={{
@@ -205,6 +195,7 @@ const SingleOrder = () => {
           overflow: "hidden",
         }}
       >
+        {/* Order Header */}
         <Box
           sx={{
             display: "flex",
@@ -215,15 +206,31 @@ const SingleOrder = () => {
             p: { xs: 2, md: 3 },
           }}
         >
+          {/* Back Button, Profile and Patient Information */}
           <Box
             sx={{
               display: "flex",
               alignItems: "center",
-              gap: 2,
+              gap: 1,
               flex: "1 1 220px",
               minWidth: 0,
             }}
           >
+            {/* Back to Orders */}
+            <IconButton
+              size="small"
+              color="inherit"
+              onClick={() => navigate("/orders")}
+              aria-label="Back to orders"
+              sx={{
+                flexShrink: 0,
+                mr: 0.5,
+              }}
+            >
+              <ArrowBack />
+            </IconButton>
+
+            {/* Patient Profile */}
             <Avatar
               sx={{
                 width: 64,
@@ -236,6 +243,7 @@ const SingleOrder = () => {
               <Person sx={{ fontSize: 42 }} />
             </Avatar>
 
+            {/* Patient and Order Information */}
             <Box sx={{ minWidth: 0 }}>
               <Typography fontSize={16} fontWeight={500} color="text.primary">
                 {order.patientName}
@@ -247,6 +255,7 @@ const SingleOrder = () => {
             </Box>
           </Box>
 
+          {/* Order Details and Edit Button */}
           <Box
             sx={{
               display: "flex",
@@ -302,6 +311,7 @@ const SingleOrder = () => {
 
         <Divider />
 
+        {/* Prescription Details */}
         <Box sx={{ p: { xs: 2, md: 3 } }}>
           <Box
             sx={{
@@ -396,6 +406,7 @@ const SingleOrder = () => {
         </Box>
       </Paper>
 
+      {/* Edit Order Dialog */}
       <CreateOrderDialog
         open={editDialogOpen}
         onClose={() => setEditDialogOpen(false)}

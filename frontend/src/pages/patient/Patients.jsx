@@ -1,3 +1,4 @@
+
 import React, { useEffect, useMemo, useState } from "react";
 import { Box, Button, Typography } from "@mui/material";
 import { parse, parseISO, isValid, startOfDay, endOfDay } from "date-fns";
@@ -111,7 +112,6 @@ export default function Patients() {
       const name = (patient.patientName || "").toLowerCase();
       const gender = (patient.gender || "").toLowerCase();
 
-      // Use registrationDate instead of the removed lastVisitDate.
       const registrationDate = parsePatientDate(patient.registrationDate);
 
       const nameMatches = name.includes(
@@ -191,7 +191,8 @@ export default function Patients() {
           display: "flex",
           flexDirection: "column",
           gap: { xs: 2, md: 3 },
-          p: { xs: 2, sm: 3, md: 4 },
+          px: { xs: 2, sm: 2, md: 2 },
+          py: { xs: 1.5, sm: 1.5, md: 1.5 },
           width: "100%",
           minWidth: 0,
         }}
@@ -212,10 +213,6 @@ export default function Patients() {
             {filterError}
           </Typography>
         )}
-
-        <Typography variant="body2" color="text.secondary">
-          Showing {filteredPatients.length} of {patients?.length ?? 0} patients
-        </Typography>
 
         <PatientsTable patients={filteredPatients} />
 

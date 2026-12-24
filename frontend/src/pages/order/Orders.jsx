@@ -1,20 +1,10 @@
-
 import React, { useMemo, useState } from "react";
-import {
-  Box,
-  Typography,
-} from "@mui/material";
+import { Box, Typography } from "@mui/material";
 
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 
-import {
-  endOfDay,
-  isValid,
-  parse,
-  parseISO,
-  startOfDay,
-} from "date-fns";
+import { endOfDay, isValid, parse, parseISO, startOfDay } from "date-fns";
 
 import OrderFilters from "./components/OrderFilters";
 import OrdersTable from "./components/OrderTable";
@@ -46,12 +36,7 @@ const parseOrderDate = (value) => {
 };
 
 const Orders = () => {
-  const {
-    orders,
-    loading,
-    error,
-    createOrder,
-  } = useOrder();
+  const { orders, loading, error, createOrder } = useOrder();
 
   const [filters, setFilters] = useState({
     ...INITIAL_ORDER_FILTERS,
@@ -68,20 +53,16 @@ const Orders = () => {
     () => ({
       patientNames: [
         ...new Set(
-          (orders || [])
-            .map((order) => order.patientName)
-            .filter(Boolean)
+          (orders || []).map((order) => order.patientName).filter(Boolean),
         ),
       ],
       lensTypes: [
         ...new Set(
-          (orders || [])
-            .map((order) => order.lensType)
-            .filter(Boolean)
+          (orders || []).map((order) => order.lensType).filter(Boolean),
         ),
       ],
     }),
-    [orders]
+    [orders],
   );
 
   // Handle filter changes
@@ -89,8 +70,7 @@ const Orders = () => {
     setFilters((previous) => ({
       ...previous,
       [field]:
-        value ??
-        (field === "fromDate" || field === "toDate" ? null : ""),
+        value ?? (field === "fromDate" || field === "toDate" ? null : ""),
     }));
   };
 
@@ -119,11 +99,11 @@ const Orders = () => {
   };
 
   const hasActiveFilters = Object.values(filters).some(
-    (value) => value !== null && value !== ""
+    (value) => value !== null && value !== "",
   );
 
   const hasAppliedFilters = Object.values(appliedFilters).some(
-    (value) => value !== null && value !== ""
+    (value) => value !== null && value !== "",
   );
 
   // Filter orders
@@ -135,31 +115,26 @@ const Orders = () => {
         const orderDate = parseOrderDate(order.orderDate);
 
         const patientMatches = patientName.includes(
-          (appliedFilters.patientName || "").toLowerCase()
+          (appliedFilters.patientName || "").toLowerCase(),
         );
 
         const lensMatches = lensType.includes(
-          (appliedFilters.lensType || "").toLowerCase()
+          (appliedFilters.lensType || "").toLowerCase(),
         );
 
         const fromDateMatches =
           !appliedFilters.fromDate ||
-          (orderDate &&
-            orderDate >= startOfDay(appliedFilters.fromDate));
+          (orderDate && orderDate >= startOfDay(appliedFilters.fromDate));
 
         const toDateMatches =
           !appliedFilters.toDate ||
-          (orderDate &&
-            orderDate <= endOfDay(appliedFilters.toDate));
+          (orderDate && orderDate <= endOfDay(appliedFilters.toDate));
 
         return (
-          patientMatches &&
-          lensMatches &&
-          fromDateMatches &&
-          toDateMatches
+          patientMatches && lensMatches && fromDateMatches && toDateMatches
         );
       }),
-    [orders, appliedFilters]
+    [orders, appliedFilters],
   );
 
   if (loading && orders.length === 0) {
@@ -169,9 +144,7 @@ const Orders = () => {
   if (error) {
     return (
       <Box sx={{ p: 5 }}>
-        <Typography color="error">
-          Unable to load orders. {error}
-        </Typography>
+        <Typography color="error">Unable to load orders. {error}</Typography>
       </Box>
     );
   }
@@ -182,8 +155,11 @@ const Orders = () => {
         sx={{
           display: "flex",
           flexDirection: "column",
-          gap: 3,
-          p: { xs: 2, sm: 3, md: 5 },
+          gap: { xs: 2, md: 3 },
+          px: { xs: 2, sm: 2, md: 2 },
+          py: { xs: 1.5, sm: 1.5, md: 1.5 },
+          width: "100%",
+          minWidth: 0,
         }}
       >
         {/* Filters and Create Order button */}
@@ -197,11 +173,6 @@ const Orders = () => {
           hasActiveFilters={hasActiveFilters}
           hasAppliedFilters={hasAppliedFilters}
         />
-
-        {/* Order count */}
-        <Typography variant="body2">
-          Showing {filteredOrders.length} of {orders.length} orders
-        </Typography>
 
         {/* Orders table */}
         <OrdersTable orders={filteredOrders} />

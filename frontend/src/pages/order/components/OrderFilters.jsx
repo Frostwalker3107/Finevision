@@ -1,12 +1,5 @@
-
 import React from "react";
-import {
-  Autocomplete,
-  Box,
-  Button,
-  TextField,
-  Tooltip,
-} from "@mui/material";
+import { Autocomplete, Box, Button, TextField, Tooltip } from "@mui/material";
 
 import SearchIcon from "@mui/icons-material/Search";
 import ClearIcon from "@mui/icons-material/Clear";
@@ -44,9 +37,7 @@ const OrderFilters = ({
         size="small"
         options={filterOptions.patientNames || []}
         value={filters.patientName || null}
-        onChange={(_, value) =>
-          onFilterChange("patientName", value || "")
-        }
+        onChange={(_, value) => onFilterChange("patientName", value || "")}
         onInputChange={(_, value, reason) => {
           if (reason === "input") {
             onFilterChange("patientName", value);
@@ -54,12 +45,7 @@ const OrderFilters = ({
         }}
         freeSolo
         sx={fieldSx}
-        renderInput={(params) => (
-          <TextField
-            {...params}
-            label="Patient Name"
-          />
-        )}
+        renderInput={(params) => <TextField {...params} label="Patient Name" />}
       />
 
       {/* Lens Type */}
@@ -67,9 +53,7 @@ const OrderFilters = ({
         size="small"
         options={filterOptions.lensTypes || []}
         value={filters.lensType || null}
-        onChange={(_, value) =>
-          onFilterChange("lensType", value || "")
-        }
+        onChange={(_, value) => onFilterChange("lensType", value || "")}
         onInputChange={(_, value, reason) => {
           if (reason === "input") {
             onFilterChange("lensType", value);
@@ -77,21 +61,14 @@ const OrderFilters = ({
         }}
         freeSolo
         sx={fieldSx}
-        renderInput={(params) => (
-          <TextField
-            {...params}
-            label="Lens Type"
-          />
-        )}
+        renderInput={(params) => <TextField {...params} label="Lens Type" />}
       />
 
       {/* From Date */}
       <DatePicker
         label="From Date"
         value={filters.fromDate}
-        onChange={(value) =>
-          onFilterChange("fromDate", value)
-        }
+        onChange={(value) => onFilterChange("fromDate", value)}
         slotProps={{
           textField: {
             size: "small",
@@ -104,9 +81,7 @@ const OrderFilters = ({
       <DatePicker
         label="To Date"
         value={filters.toDate}
-        onChange={(value) =>
-          onFilterChange("toDate", value)
-        }
+        onChange={(value) => onFilterChange("toDate", value)}
         minDate={filters.fromDate || undefined}
         slotProps={{
           textField: {

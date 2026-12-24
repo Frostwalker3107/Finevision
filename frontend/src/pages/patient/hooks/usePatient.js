@@ -1,4 +1,3 @@
-
 import { useState, useCallback } from "react";
 import PatientService from "../service/PatientService";
 
@@ -51,10 +50,22 @@ const usePatient = () => {
         );
       }
 
-      setPatients((previousPatients) => [
-        ...previousPatients,
-        result.data,
-      ]);
+      setPatients((previousPatients) => {
+        const alreadyExists = previousPatients.some(
+          (patient) =>
+            String(patient.srNo) === String(result.data.srNo)
+        );
+
+        if (alreadyExists) {
+          return previousPatients.map((patient) =>
+            String(patient.srNo) === String(result.data.srNo)
+              ? result.data
+              : patient
+          );
+        }
+
+        return [...previousPatients, result.data];
+      });
 
       return result;
     } catch (err) {
