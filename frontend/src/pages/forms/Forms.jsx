@@ -11,6 +11,7 @@ import {
   Divider,
   IconButton,
   MenuItem,
+  LinearProgress,
   Paper,
   Table,
   TableBody,
@@ -1109,6 +1110,221 @@ const STATUS_CONFIG = {
   },
 };
 
+
+// --------------------------------------------------
+// Clinical table layouts transcribed from the supplied
+// FineVision assessment documents.
+// --------------------------------------------------
+
+const FORM_TABLES = {
+  orthoptic: {
+    Vision: {
+      title: "Vision",
+      columns: ["Measure", "Right Eye", "Left Eye"],
+      rows: [
+        { label: "Unaided", fields: ["unaidedRight", "unaidedLeft"] },
+        { label: "Aided", fields: ["aidedRight", "aidedLeft"] },
+        { label: "Pinhole", fields: ["pinholeRight", "pinholeLeft"] },
+      ],
+    },
+    "Previous Glass Prescription": {
+      title: "Previous Glass Prescription",
+      columns: ["Measure", "Right Eye", "Left Eye"],
+      rows: [
+        { label: "Distance", fields: ["previousDistanceRight", "previousDistanceLeft"] },
+        { label: "Near", fields: ["previousNearRight", "previousNearLeft"] },
+        { label: "Type of Glass", fields: ["typeOfGlass"] },
+      ],
+    },
+    "Subjective Refraction": {
+      title: "Subjective Refraction",
+      columns: ["Measure", "Right Eye", "Left Eye", "Vision"],
+      rows: [
+        { label: "Distance", fields: ["subjectiveDistanceRight", "subjectiveDistanceLeft", "subjectiveDistanceVision"] },
+        { label: "Near", fields: ["subjectiveNearRight", "subjectiveNearLeft", "subjectiveNearVision"] },
+      ],
+    },
+    "Accommodation and Vergence": {
+      title: "Fusional Vergence Amplitudes",
+      columns: ["Type", "Distance", "Near"],
+      rows: [
+        { label: "NFV", fields: ["nfvDistance", "nfvNear"] },
+        { label: "PFV", fields: ["pfvDistance", "pfvNear"] },
+      ],
+    },
+  },
+  developmental: {
+    "Visual Acuity and Ocular Health": {
+      title: "Visual Acuity & Ocular Health",
+      columns: ["Test", "Result"],
+      rows: [
+        { label: "Distance Visual Acuity - OD", fields: ["distanceAcuityRight"] },
+        { label: "Distance Visual Acuity - OS", fields: ["distanceAcuityLeft"] },
+        { label: "Near Visual Acuity", fields: ["nearAcuity"] },
+        { label: "Refraction", fields: ["refraction"] },
+        { label: "Ocular Health", fields: ["ocularHealth"] },
+      ],
+    },
+    "Binocular Vision Assessment": {
+      title: "Binocular Vision Assessment",
+      columns: ["Skill", "Result", "Expected"],
+      rows: [
+        { label: "Eye Alignment", fields: ["eyeAlignment", "eyeAlignmentExpected"] },
+        { label: "Near Point of Convergence", fields: ["nearPointConvergence", "nearPointConvergenceExpected"] },
+        { label: "Fusional Vergence", fields: ["fusionalVergence", "fusionalVergenceExpected"] },
+        { label: "Stereopsis", fields: ["stereopsis", "stereopsisExpected"] },
+        { label: "Accommodation", fields: ["accommodation", "accommodationExpected"] },
+        { label: "Suppression", fields: ["suppression", "suppressionExpected"] },
+      ],
+    },
+    "Ocular Motor Skills": {
+      title: "Ocular Motor Skills",
+      columns: ["Skill", "Observation"],
+      rows: [
+        { label: "Fixation", fields: ["fixation"] },
+        { label: "Pursuits", fields: ["pursuits"] },
+        { label: "Saccades", fields: ["saccades"] },
+        { label: "Visual Tracking", fields: ["visualTracking"] },
+      ],
+    },
+    "Developmental Eye Movement Test (DEM)": {
+      title: "Developmental Eye Movement Test (DEM)",
+      columns: ["Measure", "Score", "Percentile"],
+      rows: [
+        { label: "Vertical Time", fields: ["demVerticalTime", "demVerticalPercentile"] },
+        { label: "Horizontal Time", fields: ["demHorizontalTime", "demPercentile"] },
+        { label: "Ratio", fields: ["demRatio"] },
+        { label: "Errors", fields: ["demErrors"] },
+      ],
+    },
+    "Beery Visual-Motor Integration (VMI)": {
+      title: "Beery Visual-Motor Integration (VMI)",
+      columns: ["Subtest", "Standard Score", "Percentile"],
+      rows: [
+        { label: "Visual-Motor Integration", fields: ["vmiScore", "vmiPercentile"] },
+        { label: "Visual Perception", fields: ["visualPerceptionScore", "visualPerceptionPercentile"] },
+        { label: "Motor Coordination", fields: ["motorCoordinationScore", "motorCoordinationPercentile"] },
+      ],
+    },
+    "Test of Visual Perceptual Skills (TVPS-4)": {
+      title: "Test of Visual Perceptual Skills (TVPS-4)",
+      columns: ["Subtest", "Scaled Score", "Description"],
+      rows: [
+        { label: "Visual Discrimination", fields: ["visualDiscrimination", "visualDiscriminationDescription"] },
+        { label: "Visual Memory", fields: ["visualMemory", "visualMemoryDescription"] },
+        { label: "Spatial Relationships", fields: ["spatialRelationships", "spatialRelationshipsDescription"] },
+        { label: "Form Constancy", fields: ["formConstancy", "formConstancyDescription"] },
+        { label: "Sequential Memory", fields: ["sequentialMemory", "sequentialMemoryDescription"] },
+        { label: "Figure Ground", fields: ["figureGround", "figureGroundDescription"] },
+        { label: "Visual Closure", fields: ["visualClosure", "visualClosureDescription"] },
+      ],
+    },
+    "Primitive Reflex Assessment": {
+      title: "Primitive Reflex Assessment",
+      columns: ["Reflex", "Status"],
+      rows: [
+        { label: "ATNR", fields: ["atnr"] },
+        { label: "STNR", fields: ["stnr"] },
+        { label: "TLR", fields: ["tlr"] },
+        { label: "Moro Reflex", fields: ["moroReflex"] },
+        { label: "Spinal Galant", fields: ["spinalGalant"] },
+        { label: "Other", fields: ["otherReflex"] },
+      ],
+    },
+  },
+  "paediatric-cvi": {
+    "Basic Assessment": {
+      title: "Ocular Movements (NSUCO)",
+      columns: ["Test", "Score / Observation"],
+      rows: [
+        { label: "Pursuits", fields: ["basicPursuits"] },
+        { label: "Saccades", fields: ["basicSaccades"] },
+      ],
+    },
+    "Intermediate Assessment": {
+      title: "Ocular Movements (NSUCO)",
+      columns: ["Test", "Score / Observation"],
+      rows: [
+        { label: "Pursuits", fields: ["intermediatePursuits"] },
+        { label: "Saccades", fields: ["intermediateSaccades"] },
+      ],
+    },
+    "Resolving Assessment": {
+      title: "Ocular Movements (NSUCO)",
+      columns: ["Test", "Score / Observation"],
+      rows: [
+        { label: "Pursuits", fields: ["resolvingPursuits"] },
+        { label: "Saccades", fields: ["resolvingSaccades"] },
+      ],
+    },
+  },
+  "neuro-optometric": {
+    "Visual Acuity": {
+      title: "Visual Acuity",
+      columns: ["Distance / Near", "Right Eye", "Left Eye", "Both Eyes"],
+      rows: [
+        { label: "Distance", fields: ["distanceRight", "distanceLeft", "distanceBoth"] },
+        { label: "Near", fields: ["nearRight", "nearLeft", "nearBoth"] },
+      ],
+    },
+    "Reading and Visual Scanning": {
+      title: "Reading and Visual Scanning",
+      columns: ["Test", "Time / Speed", "Accuracy / Errors", "Status"],
+      rows: [
+        { label: "Pepper Reading Test", fields: ["pepperSpeed", "pepperAccuracy", "pepperStatus"] },
+        { label: "King-Devick Test", fields: ["kingDevickTime", "kingDevickErrors", "kingDevickStatus"] },
+      ],
+    },
+  },
+  "sports-vision": {
+    "Sports Vision Evaluation": {
+      title: "Sports Vision Evaluation",
+      columns: ["Test / Domain", "Method / Tool", "Findings / Score", "Clinical Notes"],
+      rows: [
+        { label: "Distance Visual Acuity", fields: ["distanceAcuity", "distanceAcuityMethod", "distanceAcuityNotes"] },
+        { label: "Near Visual Acuity", fields: ["nearAcuity", "nearAcuityMethod", "nearAcuityNotes"] },
+        { label: "Contrast Sensitivity", fields: ["contrastSensitivity", "contrastMethod", "contrastNotes"] },
+        { label: "Color Vision", fields: ["colorVision", "colorVisionMethod", "colorVisionNotes"] },
+        { label: "Static and Dynamic Fixation", fields: ["fixation", "fixationMethod", "fixationNotes"] },
+        { label: "Pursuits / Tracking", fields: ["pursuits", "pursuitsMethod", "pursuitsNotes"] },
+        { label: "Saccades", fields: ["saccades", "saccadesMethod", "saccadesNotes"] },
+        { label: "Accommodation Amplitude / Facility", fields: ["accommodation", "accommodationMethod", "accommodationNotes"] },
+        { label: "Vergence Range BI / BO", fields: ["vergence", "vergenceMethod", "vergenceNotes"] },
+        { label: "Eye Teaming / Convergence", fields: ["eyeTeaming", "eyeTeamingMethod", "eyeTeamingNotes"] },
+        { label: "Focusing Flexibility", fields: ["focusingFlexibility", "focusingMethod", "focusingNotes"] },
+        { label: "Depth Perception / Stereopsis", fields: ["depthPerception", "depthMethod", "depthNotes"] },
+        { label: "Peripheral Awareness", fields: ["peripheralAwareness", "peripheralMethod", "peripheralNotes"] },
+        { label: "Eye-Hand-Body Coordination", fields: ["coordination", "coordinationMethod", "coordinationNotes"] },
+        { label: "Reaction Time", fields: ["reactionTime", "reactionMethod", "reactionNotes"] },
+        { label: "Perception Span / Multiple Object Tracking", fields: ["perceptionSpan", "perceptionMethod", "perceptionNotes"] },
+      ],
+    },
+    "Detailed Observation and Interpretation": {
+      title: "Detailed Observation and Interpretation",
+      columns: ["Observation Area", "Clinical Observation", "Sport-Specific Relevance"],
+      rows: [
+        { label: "Ready Stance / Posture / Head Position", fields: ["readyStance", "readyStanceRelevance"] },
+        { label: "Tracking Quality and Steadiness", fields: ["trackingQuality", "trackingRelevance"] },
+        { label: "Coordination / Timing / Anticipation", fields: ["coordinationTiming", "coordinationRelevance"] },
+        { label: "Visual Strengths", fields: ["visualStrengths", "visualStrengthsRelevance"] },
+        { label: "Opportunities for Improvement", fields: ["improvementAreas", "improvementRelevance"] },
+      ],
+    },
+    "Summary / Clinical Impression": {
+      title: "Summary / Clinical Impression",
+      columns: ["Domain", "Adequate", "Needs Improvement", "Clinically Significant"],
+      rows: [
+        { label: "Eye Health / Red Flags", fields: ["eyeHealth", "eyeHealthNeedsImprovement", "eyeHealthSignificant"] },
+        { label: "Visual Acuity / Contrast Sensitivity", fields: ["acuityContrast", "acuityContrastNeedsImprovement", "acuityContrastSignificant"] },
+        { label: "Eye Movements", fields: ["eyeMovements", "eyeMovementsNeedsImprovement", "eyeMovementsSignificant"] },
+        { label: "Eye Teaming / Vergence", fields: ["eyeTeamingSummary", "eyeTeamingNeedsImprovement", "eyeTeamingSignificant"] },
+        { label: "Eye Focusing / Accommodation", fields: ["focusingSummary", "focusingNeedsImprovement", "focusingSignificant"] },
+        { label: "Depth Perception", fields: ["depthSummary", "depthNeedsImprovement", "depthSignificant"] },
+      ],
+    },
+  },
+};
+
 // --------------------------------------------------
 // Form Dialog
 // --------------------------------------------------
@@ -1122,10 +1338,18 @@ function AssessmentFormDialog({
   onSave,
 }) {
   const [values, setValues] = useState(initialValues || {});
+  const [currentSectionIndex, setCurrentSectionIndex] = useState(0);
+
+  React.useEffect(() => {
+    if (open) {
+      setValues(initialValues || {});
+      setCurrentSectionIndex(0);
+    }
+  }, [open, form?.id]);
 
   React.useEffect(() => {
     if (open) setValues(initialValues || {});
-  }, [open, initialValues]);
+  }, [initialValues, open]);
 
   const handleChange = (name, value) => {
     setValues((previous) => ({ ...previous, [name]: value }));
@@ -1135,15 +1359,73 @@ function AssessmentFormDialog({
 
   if (!form) return null;
 
+  const totalSections = form.sections.length;
+  const currentSection = form.sections[currentSectionIndex];
+  const isFirstSection = currentSectionIndex === 0;
+  const isLastSection = currentSectionIndex === totalSections - 1;
+  const progress = ((currentSectionIndex + 1) / totalSections) * 100;
+  const sectionTable = FORM_TABLES[form.id]?.[currentSection.title];
+  const tableFieldNames = new Set(
+    sectionTable?.rows.flatMap((row) => row.fields) || [],
+  );
+  const remainingFields = currentSection.fields.filter(
+    (item) => !tableFieldNames.has(item.name),
+  );
+  const fieldByName = Object.fromEntries(
+    currentSection.fields.map((item) => [item.name, item]),
+  );
+
+  const renderTableInput = (fieldName) => {
+    const item = fieldByName[fieldName];
+    if (!item) {
+      return (
+        <TextField
+          fullWidth
+          size="small"
+          value={values[fieldName] ?? ""}
+          onChange={(event) => handleChange(fieldName, event.target.value)}
+        />
+      );
+    }
+
+    return (
+      <TextField
+        fullWidth
+        size="small"
+        select={item.type === "select"}
+        value={values[item.name] ?? ""}
+        onChange={(event) => handleChange(item.name, event.target.value)}
+        placeholder={item.label}
+        aria-label={item.label}
+        sx={{ minWidth: 110 }}
+      >
+        {item.type === "select" &&
+          item.options.map((option) => (
+            <MenuItem key={option} value={option}>{option}</MenuItem>
+          ))}
+      </TextField>
+    );
+  };
+
   return (
     <LocalizationProvider dateAdapter={AdapterDateFns}>
     <Dialog
       open={open}
       onClose={onClose}
       fullWidth
-      maxWidth="xl"
+      maxWidth="md"
       scroll="paper"
-      PaperProps={{ sx: { width: "100%", maxHeight: "92vh", borderRadius: 2 } }}
+      PaperProps={{
+        sx: {
+          width: "100%",
+          maxWidth: 900,
+          height: "92vh",
+          maxHeight: 900,
+          borderRadius: 2,
+          display: "flex",
+          flexDirection: "column",
+        },
+      }}
     >
       <DialogTitle
         sx={{
@@ -1167,86 +1449,203 @@ function AssessmentFormDialog({
       <Divider />
 
       <DialogContent sx={{ px: { xs: 2, sm: 3 }, py: 3, backgroundColor: "grey.50" }}>
-        <Box sx={{ width: "100%", maxWidth: 1280, mx: "auto" }}>
-          {form.sections.map((section, sectionIndex) => (
-            <Paper
-              key={section.title}
-              variant="outlined"
-              sx={{ p: { xs: 2, sm: 2.5 }, mb: 2.5, borderRadius: 2, boxShadow: "none" }}
-            >
-              <Typography fontWeight={700} color="primary.main" fontSize={15} sx={{ mb: 2.5 }}>
-                {sectionIndex + 1}. {section.title}
-              </Typography>
+        <Box sx={{ width: "100%", maxWidth: 1440, mx: "auto" }}>
+          <LinearProgress
+            variant="determinate"
+            value={progress}
+            sx={{ height: 6, borderRadius: 10, mb: 2.5 }}
+          />
 
-              <Box
-                sx={{
-                  display: "grid",
-                  gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))" },
-                  gap: 2,
-                  alignItems: "start",
-                }}
+          <Paper
+            variant="outlined"
+            sx={{
+              p: 1.25,
+              mb: 2.5,
+              borderRadius: 2,
+              boxShadow: "none",
+              overflow: "hidden",
+            }}
+          >
+            <Typography fontWeight={700} fontSize={14} sx={{ px: 0.75, pb: 1 }}>
+              Form Sections
+            </Typography>
+            <Box
+              sx={{
+                display: "flex",
+                flexDirection: "row",
+                gap: 1,
+                overflowX: "auto",
+                pb: 0.75,
+                scrollbarWidth: "thin",
+                "&::-webkit-scrollbar": { height: 6 },
+                "&::-webkit-scrollbar-thumb": {
+                  backgroundColor: "action.disabled",
+                  borderRadius: 10,
+                },
+              }}
+            >
+              {form.sections.map((section, index) => (
+                <Button
+                  key={section.title}
+                  onClick={() => setCurrentSectionIndex(index)}
+                  variant={index === currentSectionIndex ? "contained" : "text"}
+                  color={index === currentSectionIndex ? "primary" : "inherit"}
+                  aria-current={index === currentSectionIndex ? "step" : undefined}
+                  sx={{
+                    flex: "0 0 auto",
+                    minWidth: "max-content",
+                    minHeight: 44,
+                    px: 2,
+                    borderRadius: 1.5,
+                    textTransform: "none",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {section.title}
+                </Button>
+              ))}
+            </Box>
+          </Paper>
+
+          <Paper
+            key={currentSection.title}
+            variant="outlined"
+            sx={{
+              p: { xs: 2, sm: 3 },
+              borderRadius: 2,
+              boxShadow: "none",
+              minWidth: 0,
+            }}
+          >
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 2,
+                mb: 2.5,
+              }}
+            >
+              <Box sx={{ minWidth: 0 }}>
+                <Typography fontWeight={700} color="primary.main" fontSize={18}>
+                  {currentSectionIndex + 1}. {currentSection.title}
+                </Typography>
+              </Box>
+              <Chip size="small" label={`${currentSectionIndex + 1} / ${totalSections}`} />
+            </Box>
+
+            {sectionTable && (
+              <TableContainer
+                component={Paper}
+                variant="outlined"
+                sx={{ mb: 3, borderRadius: 1.5, boxShadow: "none" }}
               >
-                {section.fields.map((item) => (
-                  <Box
-                    key={item.name}
-                    sx={{ minWidth: 0, gridColumn: item.type === "multiline" ? "1 / -1" : "auto" }}
-                  >
-                    {item.type === "date" ? (
-                      <DatePicker
-                        label={item.label}
-                        format="dd-MM-yyyy"
-                        value={
-                          values[item.name]
-                            ? new Date(`${values[item.name]}T00:00:00`)
-                            : null
-                        }
-                        onChange={(date) => {
-                          const formattedDate = date && !Number.isNaN(date.getTime())
-                            ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
-                            : "";
-                          handleChange(item.name, formattedDate);
-                        }}
-                        slotProps={{
-                          textField: {
-                            fullWidth: true,
-                            size: "medium",
-                            placeholder: "dd-mm-yyyy",
-                            sx: {
-                              "& .MuiInputBase-root": {
-                                backgroundColor: "background.paper",
-                              },
+                <Box sx={{ px: 2, py: 1.25, borderBottom: 1, borderColor: "divider" }}>
+                  <Typography fontWeight={700} fontSize={14}>
+                    {sectionTable.title}
+                  </Typography>
+                </Box>
+                <Table size="small" sx={{ minWidth: 560 }}>
+                  <TableHead>
+                    <TableRow sx={{ backgroundColor: "action.hover" }}>
+                      <TableCell sx={{ fontWeight: 700, minWidth: 150 }}>
+                        {sectionTable.columns[0]}
+                      </TableCell>
+                      {sectionTable.columns.slice(1).map((column) => (
+                        <TableCell key={column} sx={{ fontWeight: 700, minWidth: 150 }}>
+                          {column}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {sectionTable.rows.map((row) => (
+                      <TableRow key={row.label} hover>
+                        <TableCell sx={{ fontWeight: 600, verticalAlign: "middle" }}>
+                          {row.label}
+                        </TableCell>
+                        {Array.from(
+                          { length: sectionTable.columns.length - 1 },
+                          (_, index) => (
+                            <TableCell key={`${row.label}-${index}`} sx={{ minWidth: 150 }}>
+                              {row.fields[index]
+                                ? renderTableInput(row.fields[index])
+                                : <Box sx={{ minHeight: 40 }} />}
+                            </TableCell>
+                          ),
+                        )}
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            )}
+
+            <Box
+              sx={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 2.25,
+                alignItems: "stretch",
+              }}
+            >
+              {remainingFields.map((item) => (
+                <Box key={item.name} sx={{ width: "100%", minWidth: 0 }}>
+                  {item.type === "date" ? (
+                    <DatePicker
+                      label={item.label}
+                      format="dd-MM-yyyy"
+                      value={
+                        values[item.name]
+                          ? new Date(`${values[item.name]}T00:00:00`)
+                          : null
+                      }
+                      onChange={(date) => {
+                        const formattedDate = date && !Number.isNaN(date.getTime())
+                          ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
+                          : "";
+                        handleChange(item.name, formattedDate);
+                      }}
+                      slotProps={{
+                        textField: {
+                          fullWidth: true,
+                          size: "medium",
+                          placeholder: "dd-mm-yyyy",
+                          sx: {
+                            "& .MuiInputBase-root": {
+                              backgroundColor: "background.paper",
                             },
                           },
-                        }}
-                      />
-                    ) : (
-                      <TextField
-                        fullWidth
-                        size="medium"
-                        select={item.type === "select"}
-                        label={item.label}
-                        multiline={item.type === "multiline"}
-                        minRows={item.type === "multiline" ? 3 : undefined}
-                        value={values[item.name] ?? ""}
-                        onChange={(event) => handleChange(item.name, event.target.value)}
-                        SelectProps={item.type === "select" ? {
-                          MenuProps: { PaperProps: { sx: { maxHeight: 280 } } },
-                        } : undefined}
-                        sx={{
-                          "& .MuiInputBase-root": { backgroundColor: "background.paper" },
-                          "& .MuiInputLabel-root": { maxWidth: "calc(100% - 28px)" },
-                        }}
-                      >
-                        {item.type === "select" && item.options.map((option) => (
-                          <MenuItem key={option} value={option}>{option}</MenuItem>
-                        ))}
-                      </TextField>
-                    )}
-                  </Box>
-                ))}
-              </Box>
-            </Paper>
-          ))}
+                        },
+                      }}
+                    />
+                  ) : (
+                    <TextField
+                      fullWidth
+                      size="medium"
+                      select={item.type === "select"}
+                      label={item.label}
+                      multiline={item.type === "multiline"}
+                      minRows={item.type === "multiline" ? 3 : undefined}
+                      value={values[item.name] ?? ""}
+                      onChange={(event) => handleChange(item.name, event.target.value)}
+                      SelectProps={item.type === "select" ? {
+                        MenuProps: { PaperProps: { sx: { maxHeight: 280 } } },
+                      } : undefined}
+                      sx={{
+                        "& .MuiInputBase-root": { backgroundColor: "background.paper" },
+                        "& .MuiInputLabel-root": { maxWidth: "calc(100% - 28px)" },
+                      }}
+                    >
+                      {item.type === "select" && item.options.map((option) => (
+                        <MenuItem key={option} value={option}>{option}</MenuItem>
+                      ))}
+                    </TextField>
+                  )}
+                </Box>
+              ))}
+            </Box>
+          </Paper>
         </Box>
       </DialogContent>
 
@@ -1255,12 +1654,36 @@ function AssessmentFormDialog({
       <DialogActions sx={{ px: 3, py: 1.75, gap: 1, flexWrap: "wrap" }}>
         <Button onClick={onClose} color="inherit">Cancel</Button>
         <Box sx={{ flex: 1 }} />
-        <Button variant="outlined" startIcon={<SaveOutlined />} onClick={() => handleSave("Draft")}>
+        <Button
+          variant="outlined"
+          startIcon={<SaveOutlined />}
+          onClick={() => handleSave("Draft")}
+        >
           Save Draft
         </Button>
-        <Button variant="contained" startIcon={<SaveOutlined />} onClick={() => handleSave("Completed")}>
-          Mark Completed
+        <Button
+          variant="outlined"
+          disabled={isFirstSection}
+          onClick={() => setCurrentSectionIndex((index) => Math.max(0, index - 1))}
+        >
+          Previous
         </Button>
+        {!isLastSection ? (
+          <Button
+            variant="contained"
+            onClick={() => setCurrentSectionIndex((index) => Math.min(totalSections - 1, index + 1))}
+          >
+            Next
+          </Button>
+        ) : (
+          <Button
+            variant="contained"
+            startIcon={<SaveOutlined />}
+            onClick={() => handleSave("Completed")}
+          >
+            Mark Completed
+          </Button>
+        )}
       </DialogActions>
     </Dialog>
     </LocalizationProvider>
