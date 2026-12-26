@@ -5,6 +5,7 @@ import {
   Assessment,
   Settings,
 } from "@mui/icons-material";
+
 import { LuGlasses } from "react-icons/lu";
 
 export const ROUTE_CONFIG = {
@@ -13,9 +14,18 @@ export const ROUTE_CONFIG = {
     path: "/patients",
     title: "Patients",
     icon: People,
-    component: lazy(() => import("../pages/Sample/SamplePage")),
+    component: lazy(() => import("../pages/Patients/PatientsPage")),
     showInNavigation: true,
     showInHeader: true,
+  },
+
+  patientDetails: {
+    id: "patientDetails",
+    path: "/patients/:id",
+    title: "Patient Details",
+    component: lazy(() => import("../pages/Sample/SamplePage")),
+    showInNavigation: false,
+    showInHeader: false,
   },
 
   reports: {

@@ -15,8 +15,6 @@ import AppLogo from "../../assets/eye-transparent-background.svg";
 import { APP_CONFIG } from "../../config/appConfig";
 import { NAVIGATION_CONFIG } from "../../config/navigationConfig";
 
-import ThemeToggle from "../../theme/ThemeToggle";
-
 const Navbar = () => {
   const location = useLocation();
   const navigate = useNavigate();
