@@ -274,6 +274,9 @@ export const INITIAL_PATIENT = {
   age: "",
   gender: "",
   occupation: "",
+  emailId: "",
+  mobileNo: "",
+  bloodGroup: "",
   chiefComplaints: "",
   history: "",
 

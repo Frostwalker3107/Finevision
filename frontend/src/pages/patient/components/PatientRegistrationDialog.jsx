@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 
 import {
@@ -82,7 +83,8 @@ const getInitialValues = (patient) => {
 };
 
 // Check whether a field is mandatory
-const isRequiredField = (field) => REQUIRED_REGISTRATION_FIELDS.includes(field);
+const isRequiredField = (field) =>
+  REQUIRED_REGISTRATION_FIELDS.includes(field);
 
 // Reusable form field
 const Field = ({
@@ -112,7 +114,20 @@ const Field = ({
       minRows={multiline ? rows : undefined}
       select={Boolean(options)}
       onChange={(event) => onChange(event.target.value)}
-      inputProps={type === "number" ? { min: 0, max: 150 } : undefined}
+      inputProps={
+        type === "number"
+          ? {
+              min: 0,
+              max: 150,
+              step: 1,
+              onKeyDown: (event) => {
+                if (["-", "+", "e", "E"].includes(event.key)) {
+                  event.preventDefault();
+                }
+              },
+            }
+          : undefined
+      }
       sx={{
         minWidth: 0,
         "& .MuiInputBase-root": {
@@ -125,7 +140,10 @@ const Field = ({
       }}
     >
       {options?.map((option) => (
-        <MenuItem key={option.value || option} value={option.value || option}>
+        <MenuItem
+          key={option.value || option}
+          value={option.value || option}
+        >
           {option.label || option}
         </MenuItem>
       ))}
@@ -174,9 +192,9 @@ const RecordTable = ({ columns, rows, values, onChange }) => {
     >
       <TableHead>
         <TableRow>
-          {columns.map((column) => (
+          {columns.map((column, index) => (
             <TableCell
-              key={column.label}
+              key={`${column.label}-${index}`}
               sx={{
                 ...cellSx,
                 fontWeight: 700,
@@ -211,7 +229,9 @@ const RecordTable = ({ columns, rows, values, onChange }) => {
                   size="small"
                   required={isRequiredField(field)}
                   value={values[field] ?? ""}
-                  onChange={(event) => onChange(field, event.target.value)}
+                  onChange={(event) =>
+                    onChange(field, event.target.value)
+                  }
                   inputProps={{
                     "aria-label": `${row.label} ${field}`,
                     style: {
@@ -285,8 +305,13 @@ export default function PatientRegistrationDialog({
     // Validate age
     const age = Number(values.age);
 
-    if (!Number.isInteger(age) || age < 0 || age > 150) {
-      alertToast.error("Enter a valid age");
+    if (
+      values.age === "" ||
+      !Number.isInteger(age) ||
+      age < 0 ||
+      age > 150
+    ) {
+      alertToast.error("Enter a valid age between 0 and 150");
       return false;
     }
 
@@ -309,6 +334,13 @@ export default function PatientRegistrationDialog({
         age: String(values.age),
         gender: values.gender,
         occupation: values.occupation,
+
+        // Contact and medical details
+        emailId: values.emailId,
+        mobileNo: values.mobileNo,
+        bloodGroup: values.bloodGroup,
+
+        // Complaints and history
         chiefComplaints: values.chiefComplaints,
         history: values.history,
 
@@ -533,7 +565,20 @@ export default function PatientRegistrationDialog({
                 field="age"
                 label="Age"
                 value={values.age}
-                onChange={(value) => change("age", value)}
+                onChange={(value) => {
+                  if (value === "") {
+                    change("age", "");
+                    return;
+                  }
+
+                  if (/^\d+$/.test(value)) {
+                    const age = Number(value);
+
+                    if (age <= 150) {
+                      change("age", value);
+                    }
+                  }
+                }}
                 type="number"
               />
 
@@ -550,6 +595,56 @@ export default function PatientRegistrationDialog({
                 label="Occupation"
                 value={values.occupation}
                 onChange={(value) => change("occupation", value)}
+              />
+            </Box>
+
+            {/* Contact and Medical Details */}
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: {
+                  xs: "1fr",
+                  sm: "repeat(3, minmax(0, 1fr))",
+                },
+                gap: 1.5,
+                mb: 2,
+              }}
+            >
+              <Field
+                field="emailId"
+                label="Email"
+                value={values.emailId}
+                onChange={(value) => change("emailId", value)}
+                type="email"
+              />
+
+              <Field
+                field="mobileNo"
+                label="Mobile No"
+                value={values.mobileNo}
+                onChange={(value) =>
+                  change(
+                    "mobileNo",
+                    value.replace(/\D/g, "").slice(0, 10),
+                  )
+                }
+              />
+
+              <Field
+                field="bloodGroup"
+                label="Blood Group"
+                value={values.bloodGroup}
+                onChange={(value) => change("bloodGroup", value)}
+                options={[
+                  "A+",
+                  "A-",
+                  "B+",
+                  "B-",
+                  "AB+",
+                  "AB-",
+                  "O+",
+                  "O-",
+                ]}
               />
             </Box>
 
@@ -699,14 +794,18 @@ export default function PatientRegistrationDialog({
                     field="slitLampRightEye"
                     label="R.E."
                     value={values.slitLampRightEye}
-                    onChange={(value) => change("slitLampRightEye", value)}
+                    onChange={(value) =>
+                      change("slitLampRightEye", value)
+                    }
                   />
 
                   <Field
                     field="slitLampLeftEye"
                     label="L.E."
                     value={values.slitLampLeftEye}
-                    onChange={(value) => change("slitLampLeftEye", value)}
+                    onChange={(value) =>
+                      change("slitLampLeftEye", value)
+                    }
                   />
                 </Box>
               </Box>
