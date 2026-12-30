@@ -1,0 +1,98 @@
+
+# ==========================================
+# NODE.JS / REACT FRONTEND
+# ==========================================
+node_modules/
+**/node_modules/
+
+# React build outputs
+frontend/build/
+frontend/dist/
+frontend/.next/
+frontend/coverage/
+
+# npm / yarn / pnpm logs
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+*.log
+
+# ==========================================
+# JAVA / SPRING BOOT BACKEND
+# ==========================================
+
+# Compiled Java files
+*.class
+
+# Maven
+backend/target/
+**/target/
+.mvn/wrapper/maven-wrapper.jar
+
+# Gradle
+backend/build/
+.gradle/
+**/.gradle/
+
+# Spring Boot generated files
+*.jar
+*.war
+*.ear
+
+# JVM crash logs
+hs_err_pid*
+replay_pid*
+
+# ==========================================
+# ENVIRONMENT / SECRETS
+# ==========================================
+.env
+.env.*
+!.env.example
+!.env.sample
+
+application-local.properties
+application-local.yml
+application-dev-local.yml
+
+# ==========================================
+# IDE / EDITOR
+# ==========================================
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+
+# ==========================================
+# CACHE / TEMPORARY
+# ==========================================
+.cache/
+.parcel-cache/
+.vite/
+.turbo/
+tmp/
+temp/
+*.tmp
+*.bak
+
+# ==========================================
+# TEST / COVERAGE
+# ==========================================
+coverage/
+.nyc_output/
+
+# ==========================================
+# OS FILES
+# ==========================================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ==========================================
+# PYTHON (if used for scripts)
+# ==========================================
+__pycache__/
+*.py[cod]
+venv/
+.venv/
