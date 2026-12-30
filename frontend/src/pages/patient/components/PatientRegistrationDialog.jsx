@@ -328,7 +328,7 @@ export default function PatientRegistrationDialog({
       }
     });
 
-    // Age validation
+    // Age validation: 0 to 150
     const age = Number(values.age);
 
     if (
@@ -590,7 +590,7 @@ export default function PatientRegistrationDialog({
                   xs: "1fr",
                   sm: "repeat(2, minmax(0, 1fr))",
                   md: "repeat(4, minmax(0, 1fr))",
-                  xl: "2fr 1.2fr 0.7fr 0.9fr 1.3fr 1.2fr 1.6fr 1fr",
+                  xl: "2fr 1.2fr 0.5fr 0.9fr 1.3fr 1.2fr 1.6fr 1fr",
                 },
                 gap: 1,
                 mb: 1.25,
@@ -636,11 +636,11 @@ export default function PatientRegistrationDialog({
                     return;
                   }
 
-                  if (/^\d+$/.test(value) && Number(value) <= 150) {
+                  if (/^\d{1,3}$/.test(value) && Number(value) <= 150) {
                     change("age", value);
                   }
                 }}
-                type="number"
+                type="text"
                 error={Boolean(errors.age)}
               />
 
