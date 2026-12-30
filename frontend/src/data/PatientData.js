@@ -1,3 +1,4 @@
+
 export const patientData = [
   {
     // Patient 1
@@ -8,8 +9,12 @@ export const patientData = [
     age: "21",
     gender: "Male",
     occupation: "",
+    emailId: "",
+    mobileNo: "",
+    bloodGroup: "",
     chiefComplaints: "",
     history: "",
+    recommendations: "",
 
     // Vision
     unaidedRight: "",
@@ -61,8 +66,12 @@ export const patientData = [
     age: "22",
     gender: "Female",
     occupation: "",
+    emailId: "",
+    mobileNo: "",
+    bloodGroup: "",
     chiefComplaints: "",
     history: "",
+    recommendations: "",
 
     // Vision
     unaidedRight: "",
@@ -114,8 +123,12 @@ export const patientData = [
     age: "23",
     gender: "Male",
     occupation: "",
+    emailId: "",
+    mobileNo: "",
+    bloodGroup: "",
     chiefComplaints: "",
     history: "",
+    recommendations: "",
 
     // Vision
     unaidedRight: "",
@@ -167,8 +180,12 @@ export const patientData = [
     age: "24",
     gender: "Female",
     occupation: "",
+    emailId: "",
+    mobileNo: "",
+    bloodGroup: "",
     chiefComplaints: "",
     history: "",
+    recommendations: "",
 
     // Vision
     unaidedRight: "",
@@ -220,8 +237,12 @@ export const patientData = [
     age: "25",
     gender: "Male",
     occupation: "",
+    emailId: "",
+    mobileNo: "",
+    bloodGroup: "",
     chiefComplaints: "",
     history: "",
+    recommendations: "",
 
     // Vision
     unaidedRight: "",
@@ -270,7 +291,7 @@ export const patientData = [
 export const INITIAL_PATIENT = {
   patientId: "",
   patientName: "",
-  registrationDate: null,
+  registrationDate: new Date(),
   age: "",
   gender: "",
   occupation: "",
@@ -279,6 +300,7 @@ export const INITIAL_PATIENT = {
   bloodGroup: "",
   chiefComplaints: "",
   history: "",
+  recommendations: "",
 
   // Vision
   unaidedRight: "",
