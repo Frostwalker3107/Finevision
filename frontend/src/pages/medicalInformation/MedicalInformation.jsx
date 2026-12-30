@@ -76,7 +76,7 @@ const MEDICAL_INFORMATION_CONFIG = [
   },
 ];
 
-const InfoSection = ({ title, fields, patient }) => (
+const InfoSection = ({ title, fields, patientRecord }) => (
   <Paper
     variant="outlined"
     sx={{
@@ -109,13 +109,14 @@ const InfoSection = ({ title, fields, patient }) => (
               >
                 {field.label}
               </TableCell>
+
               <TableCell
                 sx={{
                   borderColor: "divider",
                   overflowWrap: "anywhere",
                 }}
               >
-                {patient?.[field.key] || "—"}
+                {patientRecord?.[field.key] || "—"}
               </TableCell>
             </TableRow>
           ))}
@@ -125,7 +126,7 @@ const InfoSection = ({ title, fields, patient }) => (
   </Paper>
 );
 
-export default function MedicalInformation({ patient }) {
+export default function MedicalInformation({ patientRecord }) {
   return (
     <Box>
       <Typography fontSize={18} fontWeight={700} mb={3}>
@@ -147,7 +148,7 @@ export default function MedicalInformation({ patient }) {
             key={section.title}
             title={section.title}
             fields={section.fields}
-            patient={patient}
+            patientRecord={patientRecord}
           />
         ))}
       </Box>

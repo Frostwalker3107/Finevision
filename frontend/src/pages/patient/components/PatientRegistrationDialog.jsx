@@ -29,15 +29,13 @@ import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { format, isValid, parse, parseISO } from "date-fns";
 
 import { alertToast } from "../../../components/common/toast/alertToast";
-import { APP_CONFIG } from "../../../config/appConfig";
-
-import AppLogo from "../../../assets/eye-transparent-background.svg";
-
 import { INITIAL_PATIENT } from "../../../data/PatientData";
-
 import { REQUIRED_REGISTRATION_FIELDS } from "../constants/PatientConstants";
 
-// Parse supported patient date formats
+// --------------------------------------------------
+// Date helpers
+// --------------------------------------------------
+
 const parsePatientDate = (value) => {
   if (!value) return null;
 
@@ -49,25 +47,24 @@ const parsePatientDate = (value) => {
 
   for (const pattern of ["dd/MM/yyyy", "dd-MM-yyyy", "yyyy-MM-dd"]) {
     const parsed = parse(raw, pattern, new Date());
-
     if (isValid(parsed)) return parsed;
   }
 
   const iso = parseISO(raw);
-
   return isValid(iso) ? iso : null;
 };
 
-// Format date for saving
 const formatPatientDate = (value) => {
   if (!value) return "";
 
   const date = parsePatientDate(value);
-
-  return date ? format(date, "dd/MM/yyyy") : "";
+  return date ? format(date, "yyyy-MM-dd") : "";
 };
 
-// Get initial form values
+// --------------------------------------------------
+// Initial values
+// --------------------------------------------------
+
 const getInitialValues = (patient) => {
   if (!patient) {
     return { ...INITIAL_PATIENT };
@@ -81,10 +78,13 @@ const getInitialValues = (patient) => {
   };
 };
 
-// Check whether a field is mandatory
-const isRequiredField = (field) => REQUIRED_REGISTRATION_FIELDS.includes(field);
+const isRequiredField = (field) =>
+  REQUIRED_REGISTRATION_FIELDS.includes(field);
 
-// Reusable form field
+// --------------------------------------------------
+// Reusable field
+// --------------------------------------------------
+
 const Field = ({
   field,
   label,
@@ -94,10 +94,9 @@ const Field = ({
   rows = 1,
   type = "text",
   options,
+  error = false,
 }) => {
   const theme = useTheme();
-
-  const required = field ? isRequiredField(field) : false;
 
   return (
     <TextField
@@ -105,27 +104,44 @@ const Field = ({
       size="small"
       variant="outlined"
       label={label}
-      required={required}
+      required={field ? isRequiredField(field) : false}
+      error={error}
       value={value ?? ""}
       type={type}
       multiline={multiline}
       minRows={multiline ? rows : undefined}
       select={Boolean(options)}
       onChange={(event) => onChange(event.target.value)}
-      inputProps={type === "number" ? { min: 0, max: 150 } : undefined}
+      inputProps={
+        type === "number"
+          ? {
+              min: 0,
+              max: 150,
+              step: 1,
+              onKeyDown: (event) => {
+                if (["-", "+", "e", "E"].includes(event.key)) {
+                  event.preventDefault();
+                }
+              },
+            }
+          : undefined
+      }
       sx={{
         minWidth: 0,
         "& .MuiInputBase-root": {
-          fontSize: 13,
+          fontSize: 12,
           backgroundColor: theme.palette.background.paper,
         },
         "& .MuiInputLabel-root": {
-          fontSize: 13,
+          fontSize: 12,
         },
       }}
     >
       {options?.map((option) => (
-        <MenuItem key={option.value || option} value={option.value || option}>
+        <MenuItem
+          key={option.value || option}
+          value={option.value || option}
+        >
           {option.label || option}
         </MenuItem>
       ))}
@@ -133,17 +149,20 @@ const Field = ({
   );
 };
 
+// --------------------------------------------------
 // Section heading
+// --------------------------------------------------
+
 const SectionTitle = ({ children }) => {
   const theme = useTheme();
 
   return (
     <Typography
       sx={{
-        fontSize: 15,
+        fontSize: 13,
         fontWeight: 800,
         color: theme.palette.primary.main,
-        mb: 1,
+        mb: 0.75,
       }}
     >
       {children}
@@ -151,14 +170,17 @@ const SectionTitle = ({ children }) => {
   );
 };
 
-// Reusable clinical record table
-const RecordTable = ({ columns, rows, values, onChange }) => {
+// --------------------------------------------------
+// Clinical record table
+// --------------------------------------------------
+
+const RecordTable = ({ columns, rows, values, onChange, errors }) => {
   const theme = useTheme();
 
   const cellSx = {
     border: `1px solid ${theme.palette.divider}`,
-    padding: "6px",
-    fontSize: 12,
+    padding: "3px 5px",
+    fontSize: 11,
     textAlign: "center",
     minWidth: 0,
   };
@@ -174,9 +196,9 @@ const RecordTable = ({ columns, rows, values, onChange }) => {
     >
       <TableHead>
         <TableRow>
-          {columns.map((column) => (
+          {columns.map((column, index) => (
             <TableCell
-              key={column.label}
+              key={`${column.label}-${index}`}
               sx={{
                 ...cellSx,
                 fontWeight: 700,
@@ -210,12 +232,15 @@ const RecordTable = ({ columns, rows, values, onChange }) => {
                   variant="standard"
                   size="small"
                   required={isRequiredField(field)}
+                  error={Boolean(errors[field])}
                   value={values[field] ?? ""}
-                  onChange={(event) => onChange(field, event.target.value)}
+                  onChange={(event) =>
+                    onChange(field, event.target.value)
+                  }
                   inputProps={{
                     "aria-label": `${row.label} ${field}`,
                     style: {
-                      fontSize: 12,
+                      fontSize: 11,
                       textAlign: "center",
                       padding: "3px",
                     },
@@ -230,6 +255,10 @@ const RecordTable = ({ columns, rows, values, onChange }) => {
   );
 };
 
+// --------------------------------------------------
+// Patient registration dialog
+// --------------------------------------------------
+
 export default function PatientRegistrationDialog({
   open,
   mode = "create",
@@ -241,118 +270,167 @@ export default function PatientRegistrationDialog({
 
   const [values, setValues] = useState(getInitialValues(patient));
   const [saving, setSaving] = useState(false);
+  const [errors, setErrors] = useState({});
 
-  // Reset form whenever the dialog opens
   useEffect(() => {
     if (open) {
       setValues(getInitialValues(patient));
+      setErrors({});
     }
   }, [open, patient, mode]);
 
-  // Update form field
+  // --------------------------------------------------
+  // Field change handler
+  // --------------------------------------------------
+
   const change = (field, value) => {
     setValues((previous) => ({
       ...previous,
       [field]: value,
     }));
+
+    // Remove error indication when user starts correcting field
+    setErrors((previous) => {
+      if (!previous[field]) return previous;
+
+      const updatedErrors = { ...previous };
+      delete updatedErrors[field];
+
+      return updatedErrors;
+    });
   };
 
-  // Validate all mandatory fields
+  // --------------------------------------------------
+  // Validation
+  // --------------------------------------------------
+
   const validate = () => {
-    const hasEmptyFields = REQUIRED_REGISTRATION_FIELDS.some((field) => {
+    const validationErrors = {};
+
+    REQUIRED_REGISTRATION_FIELDS.forEach((field) => {
       const value = values[field];
 
       if (value === null || value === undefined) {
-        return true;
+        validationErrors[field] = true;
+        return;
       }
 
       if (typeof value === "string" && !value.trim()) {
-        return true;
+        validationErrors[field] = true;
+        return;
       }
 
-      if (field === "registrationDate") {
-        return !isValid(parsePatientDate(value));
+      if (
+        field === "registrationDate" &&
+        !isValid(parsePatientDate(value))
+      ) {
+        validationErrors[field] = true;
       }
-
-      return false;
     });
 
-    if (hasEmptyFields) {
-      alertToast.error("Fill all the details");
-      return false;
-    }
-
-    // Validate age
+    // Age validation: 0 to 150
     const age = Number(values.age);
 
-    if (!Number.isInteger(age) || age < 0 || age > 150) {
-      alertToast.error("Enter a valid age");
+    if (
+      values.age === "" ||
+      values.age === null ||
+      values.age === undefined ||
+      !Number.isInteger(age) ||
+      age < 0 ||
+      age > 150
+    ) {
+      validationErrors.age = true;
+    }
+
+    setErrors(validationErrors);
+
+    if (Object.keys(validationErrors).length > 0) {
+      alertToast.error("Fill all the mandatory details correctly");
       return false;
     }
 
     return true;
   };
 
-  // Submit patient record
+  // --------------------------------------------------
+  // DTO payload
+  // --------------------------------------------------
+
+  const buildPayload = () => ({
+    fullName: values.patientName?.trim() || "",
+    registrationDate: formatPatientDate(values.registrationDate),
+    age: Number(values.age),
+    gender: values.gender?.toUpperCase() || "",
+    occupation: values.occupation || "",
+
+    // Personal information
+    bloodGroup: values.bloodGroup || "",
+    mobileNo: values.mobileNo || "",
+    emailId: values.emailId || "",
+
+    chiefComplaints: values.chiefComplaints || "",
+    medicalHistory: values.history || "",
+    recommendations: values.recommendations || "",
+
+    visionRecords: {
+      unaidedRight: values.unaidedRight || "",
+      unaidedLeft: values.unaidedLeft || "",
+      aidedRight: values.aidedRight || "",
+      aidedLeft: values.aidedLeft || "",
+      pinholeRight: values.pinholeRight || "",
+      pinholeLeft: values.pinholeLeft || "",
+    },
+
+    previousGlassPrescription: {
+      distanceRight: values.previousDistanceRight || "",
+      distanceLeft: values.previousDistanceLeft || "",
+      nearRight: values.previousNearRight || "",
+      nearLeft: values.previousNearLeft || "",
+      typeOfGlass: values.typeOfGlass || "",
+    },
+
+    coverTest: {
+      distance: values.coverTestDistance || "",
+      near: values.coverTestNear || "",
+    },
+
+    arReadings: {
+      rightEye: values.arRightEye || "",
+      leftEye: values.arLeftEye || "",
+      ipd: values.ipd || "",
+    },
+
+    keratometry: {
+      k1Right: values.keratometryK1Right || "",
+      k1Left: values.keratometryK1Left || "",
+      k2Right: values.keratometryK2Right || "",
+      k2Left: values.keratometryK2Left || "",
+    },
+
+    slitLampExamination: {
+      rightEye: values.slitLampRightEye || "",
+      leftEye: values.slitLampLeftEye || "",
+    },
+
+    subjectiveRefraction: {
+      distanceRight: values.subjectiveDistanceRight || "",
+      distanceLeft: values.subjectiveDistanceLeft || "",
+      nearRight: values.subjectiveNearRight || "",
+      nearLeft: values.subjectiveNearLeft || "",
+    },
+  });
+
+  // --------------------------------------------------
+  // Submit
+  // --------------------------------------------------
+
   const submit = async () => {
     if (saving || !validate()) return;
 
     try {
       setSaving(true);
 
-      const payload = {
-        ...(patient?.srNo ? { srNo: patient.srNo } : {}),
-
-        patientId: values.patientId.trim(),
-        patientName: values.patientName.trim(),
-        registrationDate: formatPatientDate(values.registrationDate),
-        age: String(values.age),
-        gender: values.gender,
-        occupation: values.occupation,
-        chiefComplaints: values.chiefComplaints,
-        history: values.history,
-
-        // Vision
-        unaidedRight: values.unaidedRight,
-        unaidedLeft: values.unaidedLeft,
-        aidedRight: values.aidedRight,
-        aidedLeft: values.aidedLeft,
-        pinholeRight: values.pinholeRight,
-        pinholeLeft: values.pinholeLeft,
-
-        // Previous Glass Prescription
-        previousDistanceRight: values.previousDistanceRight,
-        previousDistanceLeft: values.previousDistanceLeft,
-        previousNearRight: values.previousNearRight,
-        previousNearLeft: values.previousNearLeft,
-        typeOfGlass: values.typeOfGlass,
-
-        // Cover Test
-        coverTestDistance: values.coverTestDistance,
-        coverTestNear: values.coverTestNear,
-
-        // AR Reading
-        arRightEye: values.arRightEye,
-        arLeftEye: values.arLeftEye,
-        ipd: values.ipd,
-
-        // Keratometry
-        keratometryK1Right: values.keratometryK1Right,
-        keratometryK1Left: values.keratometryK1Left,
-        keratometryK2Right: values.keratometryK2Right,
-        keratometryK2Left: values.keratometryK2Left,
-
-        // Slit Lamp Examination
-        slitLampRightEye: values.slitLampRightEye,
-        slitLampLeftEye: values.slitLampLeftEye,
-
-        // Subjective Refraction
-        subjectiveDistanceRight: values.subjectiveDistanceRight,
-        subjectiveDistanceLeft: values.subjectiveDistanceLeft,
-        subjectiveNearRight: values.subjectiveNearRight,
-        subjectiveNearLeft: values.subjectiveNearLeft,
-      };
-
+      const payload = buildPayload();
       const result = await onSave(payload);
 
       if (result?.success === false) {
@@ -362,18 +440,22 @@ export default function PatientRegistrationDialog({
       alertToast.success(
         mode === "edit"
           ? "Patient record updated successfully"
-          : "Patient registered successfully",
+          : "Patient registered successfully"
       );
 
       onClose();
     } catch (error) {
       alertToast.error(
-        error?.message || "Unable to save patient. Please try again.",
+        error?.message || "Unable to save patient. Please try again."
       );
     } finally {
       setSaving(false);
     }
   };
+
+  // --------------------------------------------------
+  // Table configurations
+  // --------------------------------------------------
 
   const eyeColumns = [
     { label: "" },
@@ -399,8 +481,14 @@ export default function PatientRegistrationDialog({
   ];
 
   const keratometryRows = [
-    { label: "K1", fields: ["keratometryK1Right", "keratometryK1Left"] },
-    { label: "K2", fields: ["keratometryK2Right", "keratometryK2Left"] },
+    {
+      label: "K1",
+      fields: ["keratometryK1Right", "keratometryK1Left"],
+    },
+    {
+      label: "K2",
+      fields: ["keratometryK2Right", "keratometryK2Left"],
+    },
   ];
 
   const subjectiveRefractionRows = [
@@ -414,11 +502,10 @@ export default function PatientRegistrationDialog({
     },
   ];
 
-  // Reusable two-column layout
   const twoColumnStyle = {
     display: "grid",
     gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-    gap: "16px",
+    gap: 1.5,
     width: "100%",
     alignItems: "start",
   };
@@ -429,11 +516,11 @@ export default function PatientRegistrationDialog({
         open={open}
         onClose={saving ? undefined : onClose}
         fullWidth
-        maxWidth="lg"
+        maxWidth="xl"
         PaperProps={{
           sx: {
             borderRadius: 1,
-            maxHeight: "95vh",
+            maxHeight: "96vh",
             width: "100%",
           },
         }}
@@ -442,36 +529,36 @@ export default function PatientRegistrationDialog({
           dividers
           sx={{
             backgroundColor: theme.palette.background.default,
-            p: { xs: 1, sm: 1.5 },
+            p: { xs: 1, sm: 1.25 },
           }}
         >
           <Paper
             elevation={0}
             sx={{
               border: `2px solid ${theme.palette.primary.main}`,
-              p: { xs: 1.5, md: 2.5 },
+              p: { xs: 1, sm: 1.5 },
               backgroundColor: theme.palette.background.paper,
               width: "100%",
               boxSizing: "border-box",
             }}
           >
-            {/* Record Sheet Title and Close Button */}
+            {/* Header */}
             <Box
               sx={{
                 position: "relative",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                py: 0.5,
+                py: 0.25,
               }}
             >
               <Typography
                 textAlign="center"
                 sx={{
-                  py: 0.7,
-                  fontSize: 18,
+                  py: 0.5,
+                  fontSize: 16,
                   fontWeight: 900,
-                  letterSpacing: 5,
+                  letterSpacing: 4,
                   color: theme.palette.primary.main,
                 }}
               >
@@ -489,11 +576,11 @@ export default function PatientRegistrationDialog({
                   color: theme.palette.text.secondary,
                 }}
               >
-                <CloseIcon />
+                <CloseIcon fontSize="small" />
               </IconButton>
             </Box>
 
-            <Divider sx={{ mb: 2 }} />
+            <Divider sx={{ mb: 1.25 }} />
 
             {/* Patient Details */}
             <Box
@@ -501,19 +588,24 @@ export default function PatientRegistrationDialog({
                 display: "grid",
                 gridTemplateColumns: {
                   xs: "1fr",
-                  sm: "2.4fr 1.8fr 1.2fr 1fr 2.4fr",
+                  sm: "repeat(2, minmax(0, 1fr))",
+                  md: "repeat(4, minmax(0, 1fr))",
+                  xl: "2fr 1.2fr 0.5fr 0.9fr 1.3fr 1.2fr 1.6fr 1fr",
                 },
-                gap: 1.5,
-                mb: 2,
+                gap: 1,
+                mb: 1.25,
                 alignItems: "start",
               }}
             >
-              <Field
-                field="patientName"
-                label="Name"
-                value={values.patientName}
-                onChange={(value) => change("patientName", value)}
-              />
+              <Box sx={{ gridColumn: { xl: "span 1" } }}>
+                <Field
+                  field="patientName"
+                  label="Name"
+                  value={values.patientName}
+                  onChange={(value) => change("patientName", value)}
+                  error={Boolean(errors.patientName)}
+                />
+              </Box>
 
               <DatePicker
                 label="Date"
@@ -525,6 +617,11 @@ export default function PatientRegistrationDialog({
                     fullWidth: true,
                     size: "small",
                     required: isRequiredField("registrationDate"),
+                    error: Boolean(errors.registrationDate),
+                    sx: {
+                      "& .MuiInputBase-root": { fontSize: 12 },
+                      "& .MuiInputLabel-root": { fontSize: 12 },
+                    },
                   },
                 }}
               />
@@ -533,8 +630,18 @@ export default function PatientRegistrationDialog({
                 field="age"
                 label="Age"
                 value={values.age}
-                onChange={(value) => change("age", value)}
-                type="number"
+                onChange={(value) => {
+                  if (value === "") {
+                    change("age", "");
+                    return;
+                  }
+
+                  if (/^\d{1,3}$/.test(value) && Number(value) <= 150) {
+                    change("age", value);
+                  }
+                }}
+                type="text"
+                error={Boolean(errors.age)}
               />
 
               <Field
@@ -543,6 +650,7 @@ export default function PatientRegistrationDialog({
                 value={values.gender}
                 onChange={(value) => change("gender", value)}
                 options={["Male", "Female", "Other"]}
+                error={Boolean(errors.gender)}
               />
 
               <Field
@@ -550,10 +658,48 @@ export default function PatientRegistrationDialog({
                 label="Occupation"
                 value={values.occupation}
                 onChange={(value) => change("occupation", value)}
+                error={Boolean(errors.occupation)}
+              />
+
+              <Field
+                field="mobileNo"
+                label="Mobile No"
+                value={values.mobileNo}
+                onChange={(value) =>
+                  change("mobileNo", value.replace(/\D/g, "").slice(0, 10))
+                }
+                error={Boolean(errors.mobileNo)}
+              />
+
+              <Field
+                field="emailId"
+                label="Email"
+                value={values.emailId}
+                onChange={(value) => change("emailId", value)}
+                type="email"
+                error={Boolean(errors.emailId)}
+              />
+
+              <Field
+                field="bloodGroup"
+                label="Blood Group"
+                value={values.bloodGroup}
+                onChange={(value) => change("bloodGroup", value)}
+                options={[
+                  "A+",
+                  "A-",
+                  "B+",
+                  "B-",
+                  "AB+",
+                  "AB-",
+                  "O+",
+                  "O-",
+                ]}
+                error={Boolean(errors.bloodGroup)}
               />
             </Box>
 
-            {/* Chief Complaints and History */}
+            {/* Chief Complaints and Medical History */}
             <Box
               sx={{
                 display: "grid",
@@ -561,32 +707,38 @@ export default function PatientRegistrationDialog({
                   xs: "1fr",
                   sm: "repeat(2, minmax(0, 1fr))",
                 },
-                gap: 1.5,
-                mb: 2,
+                gap: 1,
+                mb: 1.5,
               }}
             >
               <Field
-                label="Complaints"
+                field="chiefComplaints"
+                label="Chief Complaints"
                 value={values.chiefComplaints}
                 onChange={(value) => change("chiefComplaints", value)}
                 multiline
-                rows={2}
+                rows={1}
+                error={Boolean(errors.chiefComplaints)}
               />
 
               <Field
-                label="History"
+                field="history"
+                label="Medical History"
                 value={values.history}
                 onChange={(value) => change("history", value)}
                 multiline
-                rows={2}
+                rows={1}
+                error={Boolean(errors.history)}
               />
             </Box>
+
+            <Divider sx={{ mb: 1.25 }} />
 
             {/* Vision and Previous Glass Prescription */}
             <Box
               sx={{
                 ...twoColumnStyle,
-                mb: 2,
+                mb: 1.5,
                 "@media (max-width: 700px)": {
                   gridTemplateColumns: "minmax(0, 1fr)",
                 },
@@ -600,6 +752,7 @@ export default function PatientRegistrationDialog({
                   rows={visionRows}
                   values={values}
                   onChange={change}
+                  errors={errors}
                 />
               </Box>
 
@@ -611,14 +764,16 @@ export default function PatientRegistrationDialog({
                   rows={previousPrescriptionRows}
                   values={values}
                   onChange={change}
+                  errors={errors}
                 />
 
-                <Box sx={{ mt: 1 }}>
+                <Box sx={{ mt: 0.75 }}>
                   <Field
                     field="typeOfGlass"
                     label="Type of Glass"
                     value={values.typeOfGlass}
                     onChange={(value) => change("typeOfGlass", value)}
+                    error={Boolean(errors.typeOfGlass)}
                   />
                 </Box>
               </Box>
@@ -628,7 +783,7 @@ export default function PatientRegistrationDialog({
             <Box
               sx={{
                 ...twoColumnStyle,
-                mb: 2,
+                mb: 1.5,
                 "@media (max-width: 700px)": {
                   gridTemplateColumns: "minmax(0, 1fr)",
                 },
@@ -645,6 +800,7 @@ export default function PatientRegistrationDialog({
                   ]}
                   values={values}
                   onChange={change}
+                  errors={errors}
                 />
               </Box>
 
@@ -660,6 +816,7 @@ export default function PatientRegistrationDialog({
                   ]}
                   values={values}
                   onChange={change}
+                  errors={errors}
                 />
               </Box>
             </Box>
@@ -668,7 +825,7 @@ export default function PatientRegistrationDialog({
             <Box
               sx={{
                 ...twoColumnStyle,
-                mb: 2,
+                mb: 1.5,
                 "@media (max-width: 700px)": {
                   gridTemplateColumns: "minmax(0, 1fr)",
                 },
@@ -682,6 +839,7 @@ export default function PatientRegistrationDialog({
                   rows={keratometryRows}
                   values={values}
                   onChange={change}
+                  errors={errors}
                 />
               </Box>
 
@@ -690,9 +848,9 @@ export default function PatientRegistrationDialog({
 
                 <Box
                   sx={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 1.5,
+                    display: "grid",
+                    gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                    gap: 1,
                   }}
                 >
                   <Field
@@ -700,6 +858,7 @@ export default function PatientRegistrationDialog({
                     label="R.E."
                     value={values.slitLampRightEye}
                     onChange={(value) => change("slitLampRightEye", value)}
+                    error={Boolean(errors.slitLampRightEye)}
                   />
 
                   <Field
@@ -707,13 +866,14 @@ export default function PatientRegistrationDialog({
                     label="L.E."
                     value={values.slitLampLeftEye}
                     onChange={(value) => change("slitLampLeftEye", value)}
+                    error={Boolean(errors.slitLampLeftEye)}
                   />
                 </Box>
               </Box>
             </Box>
 
             {/* Subjective Refraction */}
-            <Box sx={{ width: "100%", mb: 1 }}>
+            <Box sx={{ width: "100%", mb: 0.5 }}>
               <SectionTitle>Subjective Refraction</SectionTitle>
 
               <RecordTable
@@ -721,12 +881,27 @@ export default function PatientRegistrationDialog({
                 rows={subjectiveRefractionRows}
                 values={values}
                 onChange={change}
+                errors={errors}
+              />
+            </Box>
+
+            {/* Recommendations - Bottom */}
+            <Box sx={{ width: "100%", mt: 1.5 }}>
+              <SectionTitle>Recommendations</SectionTitle>
+
+              <Field
+                field="recommendations"
+                value={values.recommendations}
+                onChange={(value) => change("recommendations", value)}
+                multiline
+                rows={3}
+                error={Boolean(errors.recommendations)}
               />
             </Box>
           </Paper>
         </DialogContent>
 
-        <DialogActions sx={{ px: 3, py: 2 }}>
+        <DialogActions sx={{ px: 2, py: 1 }}>
           <Button onClick={onClose} disabled={saving} color="inherit">
             Cancel
           </Button>

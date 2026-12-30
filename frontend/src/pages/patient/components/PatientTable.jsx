@@ -26,7 +26,8 @@ const PatientTable = ({ patients = [] }) => {
         accessorKey: "patientId",
         header: "Patient ID",
         size: 150,
-        Cell: ({ cell, row }) => cell.getValue() || row.original.srNo || "—",
+        Cell: ({ cell, row }) =>
+          cell.getValue() || row.original.srNo || "—",
       },
       {
         accessorKey: "age",
@@ -63,15 +64,15 @@ const PatientTable = ({ patients = [] }) => {
         },
       },
       {
-        accessorKey: "occupation",
-        header: "Occupation",
-        size: 160,
+        accessorKey: "mobileNo",
+        header: "Mobile No",
+        size: 150,
         Cell: ({ cell }) => cell.getValue() || "—",
       },
       {
-        accessorKey: "chiefComplaints",
-        header: "Chief Complaints",
-        size: 220,
+        accessorKey: "bloodGroup",
+        header: "Blood Group",
+        size: 120,
         Cell: ({ cell }) => cell.getValue() || "—",
       },
     ],
