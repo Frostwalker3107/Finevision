@@ -7,6 +7,7 @@ export class ApiError extends Error {
 
     this.name = "ApiError";
 
+    this.code = options?.code;
     this.status = options?.status;
     this.path = options?.path;
     this.timestamp = options?.timestamp;
@@ -23,24 +24,24 @@ export const apiErrorHandler = (error) => {
     if (response) {
       const responseData = response.data;
 
+      const isObject =
+        responseData !== null &&
+        typeof responseData === "object";
+
       const message =
-        responseData &&
-        typeof responseData.message === "string"
+        isObject && typeof responseData.message === "string"
           ? responseData.message
           : "An unexpected server error occurred.";
 
-      const errorData =
-        responseData &&
-        typeof responseData === "object" &&
-        "path" in responseData
-          ? responseData
-          : undefined;
-
       return new ApiError(message, {
+        code: error.code,
         status: response.status,
-        path: errorData?.path,
-        timestamp: errorData?.timestamp,
-        validationErrors: errorData?.validationErrors,
+        path: isObject ? responseData.path : undefined,
+        timestamp: isObject ? responseData.timestamp : undefined,
+        validationErrors:
+          isObject && responseData.validationErrors
+            ? responseData.validationErrors
+            : undefined,
       });
     }
 
@@ -49,7 +50,10 @@ export const apiErrorHandler = (error) => {
       error.code === "ETIMEDOUT"
     ) {
       return new ApiError(
-        "The server request timed out. Please try again."
+        "The server request timed out. Please try again.",
+        {
+          code: error.code,
+        }
       );
     }
 
@@ -58,13 +62,23 @@ export const apiErrorHandler = (error) => {
       !error.response
     ) {
       return new ApiError(
-        "Unable to connect to the server. Please check whether ArthSankalan backend is running."
+        "Unable to connect to the server. Please check whether the FineVision backend is running.",
+        {
+          code: error.code || "ERR_NETWORK",
+        }
       );
     }
 
     return new ApiError(
-      error.message || "An unexpected network error occurred."
+      error.message || "An unexpected network error occurred.",
+      {
+        code: error.code,
+      }
     );
+  }
+
+  if (error instanceof ApiError) {
+    return error;
   }
 
   if (error instanceof Error) {

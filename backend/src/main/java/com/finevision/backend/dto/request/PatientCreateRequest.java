@@ -1,12 +1,15 @@
 package com.finevision.backend.dto.request;
 
+import com.finevision.backend.enums.BloodGroup;
 import com.finevision.backend.enums.Gender;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
@@ -28,12 +31,29 @@ public record PatientCreateRequest(
         @NotNull(message = "Gender is required")
         Gender gender,
 
+        @NotNull(message = "Blood group is required")
+        BloodGroup bloodGroup,
+
+        @NotBlank(message = "Mobile number is required")
+        @Pattern(
+                regexp = "^[0-9]{10}$",
+                message = "Mobile number must contain exactly 10 digits"
+        )
+        String mobileNo,
+
+        @NotBlank(message = "Email is required")
+        @Email(message = "Please provide a valid email address")
+        @Size(max = 255, message = "Email cannot exceed 255 characters")
+        String emailId,
+
         @Size(max = 127, message = "Occupation cannot exceed 127 characters")
         String occupation,
 
         String chiefComplaints,
 
         String medicalHistory,
+
+        String recommendations,
 
         // Vision Records
         @Valid

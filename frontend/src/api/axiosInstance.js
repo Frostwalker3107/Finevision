@@ -3,10 +3,7 @@ import axios from "axios";
 
 import { APP_CONFIG } from "../config/appConfig";
 
-import {
-  ApiError,
-  apiErrorHandler,
-} from "./apiErrorHandler";
+import { apiErrorHandler } from "./apiErrorHandler";
 
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ||
@@ -19,43 +16,19 @@ export const axiosInstance = axios.create({
 
   headers: {
     Accept: "application/json",
+    "Content-Type": "application/json",
   },
 });
 
 // Request interceptor
 axiosInstance.interceptors.request.use(
-  (config) => {
-    return config;
-  },
-  (error) => {
-    return Promise.reject(apiErrorHandler(error));
-  }
+  (config) => config,
+  (error) => Promise.reject(apiErrorHandler(error))
 );
 
 // Response interceptor
 axiosInstance.interceptors.response.use(
-  (response) => {
-    const responseData = response.data;
+  (response) => response,
 
-    if (
-      responseData &&
-      typeof responseData === "object" &&
-      "success" in responseData &&
-      responseData.success === false
-    ) {
-      return Promise.reject(
-        new ApiError(
-          typeof responseData.message === "string"
-            ? responseData.message
-            : "The requested operation failed."
-        )
-      );
-    }
-
-    return response;
-  },
-
-  (error) => {
-    return Promise.reject(apiErrorHandler(error));
-  }
+  (error) => Promise.reject(apiErrorHandler(error))
 );

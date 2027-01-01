@@ -1,122 +1,80 @@
 import { useState, useCallback } from "react";
+
 import PatientService from "../service/PatientService";
+import { alertToast } from "../../../components/common/toast/alertToast";
+
+const INITIAL_FILTER_OPTIONS = {
+  patientName: [],
+  gender: [],
+  BloodGroup: [],
+};
 
 const usePatient = () => {
   const [patients, setPatients] = useState([]);
+  const [filterOptions, setFilterOptions] = useState(
+    INITIAL_FILTER_OPTIONS
+  );
+
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [filterLoading, setFilterLoading] = useState(false);
 
-  // Fetch all patients
-  const fetchPatients = useCallback(async () => {
+  // Fetch patient records
+  const fetchPatients = useCallback(async (filters = {}) => {
     try {
       setLoading(true);
-      setError(null);
 
-      const result = await PatientService.getPatientData();
+      const response = await PatientService.getPatientData(filters);
 
-      if (!result?.success) {
-        throw new Error(
-          result?.message || "Failed to fetch patient data."
-        );
-      }
+      setPatients(response.data.data ?? []);
 
-      setPatients(result.data ?? []);
+      return response.data;
+    } catch (error) {
+      console.error("Failed to fetch patients:", error);
 
-      return result;
-    } catch (err) {
-      setError(err.message || "Failed to fetch patient data.");
+      alertToast.error(
+        error.message || "Failed to fetch patients."
+      );
 
-      return {
-        success: false,
-        message: err.message,
-        data: [],
-      };
+      return null;
     } finally {
       setLoading(false);
     }
   }, []);
 
-  // Create patient
-  const createPatient = useCallback(async (patientData) => {
+  // Fetch patient filter dropdown options
+  const fetchPatientFilters = useCallback(async () => {
     try {
-      setLoading(true);
-      setError(null);
+      setFilterLoading(true);
 
-      const result = await PatientService.createPatient(patientData);
+      const response = await PatientService.getPatientFilters();
 
-      if (!result?.success) {
-        throw new Error(
-          result?.message || "Unable to create patient."
-        );
-      }
-
-      setPatients((previousPatients) => {
-        const alreadyExists = previousPatients.some(
-          (patient) =>
-            String(patient.srNo) === String(result.data.srNo)
-        );
-
-        if (alreadyExists) {
-          return previousPatients.map((patient) =>
-            String(patient.srNo) === String(result.data.srNo)
-              ? result.data
-              : patient
-          );
-        }
-
-        return [...previousPatients, result.data];
-      });
-
-      return result;
-    } catch (err) {
-      setError(err.message || "Unable to create patient.");
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  // Update patient
-  const updatePatient = useCallback(async (srNo, patientData) => {
-    try {
-      setLoading(true);
-      setError(null);
-
-      const result = await PatientService.updatePatient(
-        srNo,
-        patientData
+      setFilterOptions(
+        response.data.data ?? INITIAL_FILTER_OPTIONS
       );
 
-      if (!result?.success) {
-        throw new Error(
-          result?.message || "Unable to update patient."
-        );
-      }
+      return response.data;
+    } catch (error) {
+      console.error("Failed to fetch patient filters:", error);
 
-      setPatients((previousPatients) =>
-        previousPatients.map((patient) =>
-          String(patient.srNo) === String(srNo)
-            ? result.data
-            : patient
-        )
+      alertToast.error(
+        error.message || "Failed to fetch patient filter options."
       );
 
-      return result;
-    } catch (err) {
-      setError(err.message || "Unable to update patient.");
-      throw err;
+      return null;
     } finally {
-      setLoading(false);
+      setFilterLoading(false);
     }
   }, []);
 
   return {
     patients,
+    filterOptions,
+
     loading,
-    error,
+    filterLoading,
+
     fetchPatients,
-    createPatient,
-    updatePatient,
+    fetchPatientFilters,
   };
 };
 

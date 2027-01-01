@@ -1,228 +1,117 @@
+import { useCallback, useEffect, useState } from "react";
+import {
+  Box,
+  Button,
+  CircularProgress,
+  Stack,
+} from "@mui/material";
+import { useNavigate } from "react-router-dom";
+import { format } from "date-fns";
 
-import React, { useEffect, useMemo, useState } from "react";
-import { Box, Button, Typography } from "@mui/material";
-import { parse, parseISO, isValid, startOfDay, endOfDay } from "date-fns";
-
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
-
-import PatientsTable from "./components/PatientTable";
+import PatientTable from "./components/PatientTable";
 import PatientFilters from "./components/PatientFilters";
-import PatientRegistrationDialog from "./components/PatientRegistrationDialog";
 import usePatient from "./hooks/usePatient";
+
 import { INITIAL_FILTERS } from "./constants/PatientConstants";
 
-const parsePatientDate = (value) => {
-  if (!value) return null;
+const Patients = () => {
+  const navigate = useNavigate();
 
-  if (value instanceof Date) {
-    return isValid(value) ? value : null;
-  }
-
-  const raw = String(value).trim();
-
-  for (const pattern of ["dd-MM-yyyy", "dd/MM/yyyy"]) {
-    const parsed = parse(raw, pattern, new Date());
-
-    if (isValid(parsed)) return parsed;
-  }
-
-  const iso = parseISO(raw);
-
-  return isValid(iso) ? iso : null;
-};
-
-export default function Patients() {
-  const { patients, loading, error, fetchPatients, createPatient } =
-    usePatient();
+  const {
+    patients,
+    filterOptions,
+    loading,
+    fetchPatients,
+    fetchPatientFilters,
+  } = usePatient();
 
   const [filters, setFilters] = useState({ ...INITIAL_FILTERS });
-  const [appliedFilters, setAppliedFilters] = useState({
-    ...INITIAL_FILTERS,
-  });
-
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [filterError, setFilterError] = useState("");
 
   useEffect(() => {
-    fetchPatients();
-  }, [fetchPatients]);
+    fetchPatientFilters();
+  }, [fetchPatientFilters]);
 
-  // Filter dropdown options
-  const filterOptions = useMemo(() => {
-    const list = patients || [];
-
-    return {
-      patientNames: [
-        ...new Set(list.map((patient) => patient.patientName).filter(Boolean)),
-      ],
-      genders: [
-        ...new Set(list.map((patient) => patient.gender).filter(Boolean)),
-      ],
-
-      // Retained temporarily for compatibility with PatientFilters.
-      // Blood group is no longer part of the redesigned patient record.
-      bloodGroups: [],
-    };
-  }, [patients]);
-
-  // Handle filter changes
-  const handleFilterChange = (field, value) => {
-    setFilters((previous) => ({
-      ...previous,
-      [field]: value ?? (field.endsWith("Date") ? null : ""),
+  const handleFilterChange = useCallback((key, value) => {
+    setFilters((previousFilters) => ({
+      ...previousFilters,
+      [key]: value,
     }));
+  }, []);
 
-    setFilterError("");
-  };
-
-  // Apply filters
-  const handleSearch = () => {
-    if (
-      filters.fromDate &&
-      filters.toDate &&
-      startOfDay(filters.fromDate) > startOfDay(filters.toDate)
-    ) {
-      setFilterError("From date cannot be later than To date.");
-      return;
-    }
-
-    setFilterError("");
-    setAppliedFilters({ ...filters });
-  };
-
-  // Clear filters
-  const handleClear = () => {
+  const handleResetFilters = useCallback(() => {
     setFilters({ ...INITIAL_FILTERS });
-    setAppliedFilters({ ...INITIAL_FILTERS });
-    setFilterError("");
-  };
+  }, []);
 
-  const hasActiveFilters = Object.values(filters).some(
-    (value) => value !== null && value !== "",
-  );
+  const handleAddPatient = useCallback(() => {
+    navigate("/patients/add");
+  }, [navigate]);
 
-  const hasAppliedFilters = Object.values(appliedFilters).some(
-    (value) => value !== null && value !== "",
-  );
+  const getAppliedFilters = useCallback(() => ({
+    patientName: filters.patientName,
+    gender: filters.gender,
+    fromDate: filters.fromDate
+      ? format(filters.fromDate, "yyyy-MM-dd")
+      : null,
+    toDate: filters.toDate
+      ? format(filters.toDate, "yyyy-MM-dd")
+      : null,
+  }), [filters]);
 
-  // Filter patient records
-  const filteredPatients = useMemo(() => {
-    return (patients || []).filter((patient) => {
-      const name = (patient.patientName || "").toLowerCase();
-      const gender = (patient.gender || "").toLowerCase();
-
-      const registrationDate = parsePatientDate(patient.registrationDate);
-
-      const nameMatches = name.includes(
-        (appliedFilters.patientName || "").toLowerCase(),
-      );
-
-      const genderMatches = gender.includes(
-        (appliedFilters.gender || "").toLowerCase(),
-      );
-
-      const fromDateMatches =
-        !appliedFilters.fromDate ||
-        (registrationDate &&
-          registrationDate >= startOfDay(appliedFilters.fromDate));
-
-      const toDateMatches =
-        !appliedFilters.toDate ||
-        (registrationDate &&
-          registrationDate <= endOfDay(appliedFilters.toDate));
-
-      return nameMatches && genderMatches && fromDateMatches && toDateMatches;
-    });
-  }, [patients, appliedFilters]);
-
-  // Create patient
-  const handleCreatePatient = async (payload) => {
-    const result = await createPatient(payload);
-
-    if (!result?.success) {
-      throw new Error(result?.message || "Unable to create patient.");
-    }
-
-    setFilters({ ...INITIAL_FILTERS });
-    setAppliedFilters({ ...INITIAL_FILTERS });
-    setFilterError("");
-
-    return result;
-  };
-
-  // Loading state
-  if (loading && (!patients || patients.length === 0)) {
-    return (
-      <Box
-        sx={{
-          p: { xs: 2, sm: 3, md: 4 },
-          color: "text.secondary",
-        }}
-      >
-        Loading patients...
-      </Box>
-    );
-  }
-
-  // Error state
-  if (error && (!patients || patients.length === 0)) {
-    return (
-      <Box
-        sx={{
-          p: { xs: 2, sm: 3, md: 4 },
-        }}
-      >
-        <Typography color="error.main" mb={2}>
-          Unable to load patients. {error}
-        </Typography>
-
-        <Button variant="outlined" onClick={fetchPatients} disabled={loading}>
-          Retry
-        </Button>
-      </Box>
-    );
-  }
+  useEffect(() => {
+    fetchPatients(getAppliedFilters());
+  }, [fetchPatients, getAppliedFilters]);
 
   return (
-    <LocalizationProvider dateAdapter={AdapterDateFns}>
-      <Box
-        sx={{
-          display: "flex",
-          flexDirection: "column",
-          gap: { xs: 2, md: 3 },
-          px: { xs: 2, sm: 2, md: 2 },
-          py: { xs: 1.5, sm: 1.5, md: 1.5 },
-          width: "100%",
-          minWidth: 0,
-        }}
+    <Box
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        gap: 2,
+        px: 2,
+        py: 1.5,
+        width: "100%",
+        minWidth: 0,
+      }}
+    >
+      <Stack
+        direction="row"
+        spacing={2}
+        useFlexGap
+        flexWrap="wrap"
+        alignItems="center"
+        justifyContent="space-between"
       >
         <PatientFilters
-          filters={filters}
           filterOptions={filterOptions}
+          filters={filters}
           onFilterChange={handleFilterChange}
-          onSearch={handleSearch}
-          onClear={handleClear}
-          hasActiveFilters={hasActiveFilters}
-          hasAppliedFilters={hasAppliedFilters}
-          onAddPatient={() => setDialogOpen(true)}
+          onReset={handleResetFilters}
         />
 
-        {filterError && (
-          <Typography color="error.main" variant="body2">
-            {filterError}
-          </Typography>
-        )}
+        <Button
+          variant="contained"
+          onClick={handleAddPatient}
+        >
+          Add Patient
+        </Button>
+      </Stack>
 
-        <PatientsTable patients={filteredPatients} />
-
-        <PatientRegistrationDialog
-          open={dialogOpen}
-          mode="create"
-          onClose={() => setDialogOpen(false)}
-          onSave={handleCreatePatient}
-        />
-      </Box>
-    </LocalizationProvider>
+      {loading && patients.length === 0 ? (
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            minHeight: 200,
+          }}
+        >
+          <CircularProgress size={28} />
+        </Box>
+      ) : (
+        <PatientTable patients={patients} />
+      )}
+    </Box>
   );
-}
+};
+
+export default Patients;

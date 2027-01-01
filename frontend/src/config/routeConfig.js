@@ -24,6 +24,16 @@ export const ROUTE_CONFIG = {
     showInHeader: true,
   },
 
+  addPatients: {
+    id: "addPatients",
+    path: "/patients/add",
+    title: "addPatients",
+    icon: People,
+    component: lazy(() => import("../pages/AddPatient/AddPatientPage")),
+    showInNavigation: false,
+    showInHeader: false,
+  },
+
   singlePatient: {
     id: "singlePatient",
     path: "/patients/:srNo/:section",

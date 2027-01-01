@@ -1,6 +1,7 @@
 package com.finevision.backend.entity;
 
 import com.finevision.backend.entity.base.SoftDeleteEntity;
+import com.finevision.backend.enums.BloodGroup;
 import com.finevision.backend.enums.Gender;
 
 import jakarta.persistence.Column;
@@ -29,8 +30,8 @@ public class Patient extends SoftDeleteEntity {
     @Column(name = "patient_id")
     private Long patientId;
 
-    @Column(name = "full_name", nullable = false, length = 255)
-    private String fullName;
+    @Column(name = "patient_name", nullable = false, length = 255)
+    private String patientName;
 
     @Column(name = "registration_date", nullable = false)
     private LocalDate registrationDate;
@@ -48,8 +49,9 @@ public class Patient extends SoftDeleteEntity {
     @Column(name = "email_id", length = 254)
     private String emailId;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "blood_group", length = 10)
-    private String bloodGroup;
+    private BloodGroup bloodGroup;
 
     @Column(name = "mobile_no", length = 10)
     private Integer mobileNo;
@@ -59,4 +61,7 @@ public class Patient extends SoftDeleteEntity {
 
     @Column(name = "medical_history", columnDefinition = "TEXT")
     private String medicalHistory;
+
+    @Column(name = "recommendations", columnDefinition = "TEXT")
+    private String recommendations;
 }
