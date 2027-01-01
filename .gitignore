@@ -5,6 +5,7 @@
 node_modules/
 **/node_modules/
 
+logs/
 # React build outputs
 frontend/build/
 frontend/dist/
